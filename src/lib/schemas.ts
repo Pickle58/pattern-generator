@@ -1,0 +1,66 @@
+import { z } from 'zod';
+
+export const gridSchema = z.object({
+  spacing: z.number().min(4).max(128).default(32),
+  strokeWidth: z.number().min(0.5).max(8).default(1),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#3b82f6'),
+  showHorizontal: z.boolean().default(true),
+  showVertical: z.boolean().default(true),
+});
+
+export const dotsSchema = z.object({
+  radius: z.number().min(1).max(64).default(8),
+  spacing: z.number().min(8).max(128).default(32),
+  offsetX: z.number().min(0).max(64).default(0),
+  offsetY: z.number().min(0).max(64).default(0),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#3b82f6'),
+  stagger: z.boolean().default(false),
+});
+
+export const wavesSchema = z.object({
+  amplitude: z.number().min(1).max(64).default(16),
+  // Whole waves per tile: a part wave cannot join at the seam.
+  frequency: z.number().int().min(1).max(8).default(2),
+  phase: z.number().min(0).max(360).default(0),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#3b82f6'),
+  layers: z.number().min(1).max(5).default(3),
+  strokeWidth: z.number().min(0.5).max(4).default(1.5),
+});
+
+export const hexagonsSchema = z.object({
+  size: z.number().min(8).max(128).default(28),
+  strokeWidth: z.number().min(0).max(8).default(1),
+  fill: z.boolean().default(false),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#3b82f6'),
+  gap: z.number().min(0).max(16).default(2),
+});
+
+export const noiseSchema = z.object({
+  scale: z.number().min(0.5).max(10).default(2),
+  octaves: z.number().min(1).max(6).default(3),
+  threshold: z.number().min(0.05).max(1).default(0.5),
+  color1: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#1e3a8a'),
+  color2: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#3b82f6'),
+  seed: z.number().min(0).max(10000).default(42),
+});
+
+export const patternSchemas = {
+  grid: gridSchema,
+  dots: dotsSchema,
+  waves: wavesSchema,
+  hexagons: hexagonsSchema,
+  noise: noiseSchema,
+} as const;
+
+export type GridParams = z.infer<typeof gridSchema>;
+export type DotsParams = z.infer<typeof dotsSchema>;
+export type WavesParams = z.infer<typeof wavesSchema>;
+export type HexagonsParams = z.infer<typeof hexagonsSchema>;
+export type NoiseParams = z.infer<typeof noiseSchema>;
+
+export type AllParams =
+  | GridParams
+  | DotsParams
+  | WavesParams
+  | HexagonsParams
+  | NoiseParams;

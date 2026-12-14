@@ -1,0 +1,151 @@
+# Seamless SVG Pattern Generator
+
+A beautiful, interactive tool for creating seamless, tileable SVG patterns. Built with Next.js 14, TypeScript, and Tailwind CSS.
+
+## Features
+
+- **5 Pattern Types**: Grid, Dots, Waves, Hexagons, Noise
+- **Live Preview**: Real-time 3×3 tiled preview with single-tile toggle
+- **Dynamic Controls**: Auto-generated from Zod schemas (sliders, color pickers, toggles, number inputs)
+- **Shareable URLs**: The address bar always holds the current pattern, its params and its background colour, so a reload keeps your work and a copied link opens the same pattern
+- **Background colour**: Transparent by default. Pick a colour to get a finished image, and it goes into the preview, the SVG, the CSS (as a `background-color` line) and the PNG
+- **Saved with the pattern**: A gallery item keeps its background colour, so restoring it brings the colour back. Items saved before this change restore as transparent
+- **Export Options**:
+  - Optimized SVG (built-in minifier)
+  - CSS `background-image` with data URI
+  - PNG image at 512, 1024, 2048 or 4096 px
+- **Gallery**: Save favorites, browse history (persisted in localStorage)
+- **Dark Mode**: System-aware with manual toggle
+- **Responsive**: Works on mobile, tablet, desktop
+- **Keyboard Shortcuts**: `R` = Randomize, `Space` = Toggle tiled view
+
+## Patterns
+
+| Pattern      | Description                   | Parameters                                                                                                                                                                                                                                                        |
+| ------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grid**     | Horizontal/vertical lines     | Spacing (snaps so it divides the tile), stroke width, color, show horizontal/vertical                                                                                                                                                                             |
+| **Dots**     | Circular dots in grid         | Radius, spacing (snaps so it divides the tile), offset X/Y, color, stagger. A dot that crosses a tile edge is also drawn on the opposite side, so the repeat has no half dots. Stagger uses an even number of rows, so the rows keep alternating across the seam. |
+| **Waves**    | Layered sine waves            | Amplitude, frequency in whole waves per tile, phase, color, layers, stroke width                                                                                                                                                                                  |
+| **Hexagons** | Regular tessellating hexagons | Size, stroke width, fill/stroke, color, gap. The pattern sets its own repeat (2 columns wide), so Size is exactly what you see. A regular hexagon joins its neighbours at one angle only, so there is no rotation control.                                              |
+| **Noise**    | Procedural noise texture      | Scale, octaves, threshold (0.05 to 1), color1, color2, seed                                                                                                                                                                                                       |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm, yarn, or pnpm
+
+### Installation
+
+```bash
+cd pattern-generator
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Tests
+
+```bash
+npm test
+```
+
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, and the waves start and end at the same height. They also check that a share link keeps the background colour and drops a bad one. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+
+### Build
+
+```bash
+npm run build
+```
+
+### Preview Production Build
+
+```bash
+npm run start
+```
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── layout.tsx       # Root layout with metadata
+│   ├── page.tsx         # Main page component
+│   ├── globals.css      # Global styles + Tailwind
+│   └── providers.tsx    # Context providers
+├── components/
+│   ├── PatternCanvas.tsx    # SVG preview with tiling
+│   ├── ControlsPanel.tsx    # Dynamic parameter controls
+│   ├── ControlField.tsx     # Individual control renderer
+│   ├── PatternSelector.tsx  # Pattern type picker
+│   ├── Toolbar.tsx          # Top bar with actions
+│   ├── ExportModal.tsx      # Export dialog
+│   ├── Gallery.tsx          # Saved patterns sidebar
+│   └── ui/                  # Reusable UI components
+├── context/
+│   └── PatternContext.tsx   # Global state (reducer + context)
+├── hooks/
+│   ├── usePatternState.ts   # Pattern state logic
+│   ├── useLocalStorage.ts   # localStorage sync
+│   └── useDebounce.ts       # Debounce/throttle utilities
+├── lib/
+│   ├── patterns/            # Pattern implementations
+│   │   ├── index.ts         # Registry
+│   │   ├── grid.tsx
+│   │   ├── dots.tsx
+│   │   ├── waves.tsx
+│   │   ├── hexagons.tsx
+│   │   ├── noise.tsx
+│   │   ├── spacing.ts       # Slider value to drawn spacing
+│   │   └── hexGeometry.ts   # One honeycomb tile
+│   ├── schemas.ts           # Zod validation schemas
+│   ├── background.ts        # Background colour helpers
+│   ├── export.ts            # SVG/CSS export utilities
+│   ├── storage.ts           # localStorage helpers
+│   ├── url.ts               # URL encoding/decoding
+│   └── utils.ts             # Shared utilities
+└── types/
+    └── pattern.ts           # TypeScript types
+```
+
+## Adding New Patterns
+
+1. Create a new file in `src/lib/patterns/` (e.g., `stripes.ts`)
+2. Export a `render` function and `thumbnail` string
+3. Add a Zod schema in `src/lib/schemas.ts`
+4. Register in `src/lib/patterns/index.ts`
+5. Add to `patternOrder` array
+
+## Tech Stack
+
+- **Framework**: Next.js 14 (App Router, Static Export)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS
+- **Validation**: Zod
+- **SVG Optimization**: built-in minifier (no extra dependency)
+- **Icons**: Lucide React
+- **State**: React Context + useReducer
+
+## Deployment
+
+### Vercel (Recommended)
+
+```bash
+npm i -g vercel
+vercel deploy
+```
+
+### Static Export (Any Host)
+
+The app is configured for `output: 'export'`. After `npm run build`, deploy the `out/` folder to Netlify, Cloudflare Pages, GitHub Pages, etc.
+
+## License
+
+MIT

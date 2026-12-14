@@ -1,0 +1,33 @@
+{
+  "name": "pattern-generator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/url.test.js",
+    "build": "npm run test && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "next": "14.2.3",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "zod": "3.23.8",
+    "lucide-react": "0.400.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.0",
+    "@types/react": "18.3.0",
+    "@types/react-dom": "18.3.0",
+    "typescript": "5.4.5",
+    "tailwindcss": "3.4.1",
+    "postcss": "8.4.35",
+    "autoprefixer": "10.4.17",
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.3",
+    "prettier": "3.2.5",
+    "prettier-plugin-tailwindcss": "0.5.11"
+  }
+}

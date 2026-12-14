@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { AppState, AppAction, PatternId, ParamValues } from '../types/pattern';
+import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
+import { randomizeParams } from '../lib/utils';
+import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
+import { getSettings } from '../lib/storage';
+import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
+
+export function patternReducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case 'SET_PATTERN':
+      return {
+        ...state,
+        currentPattern: action.payload,
+        params: getDefaultParams(action.payload),
+      };
+    case 'SET_PARAM':
+      return {
+        ...state,
+        params: { ...state.params, [action.payload.key]: action.payload.value },
+      };
+    case 'SET_PARAMS':
+      return { ...state, params: action.payload };
+    case 'SET_TILE_SIZE':
+      return { ...state, tileSize: action.payload };
+    case 'SET_BACKGROUND':
+      // Kept as typed: the picker needs partial text. Drawing normalizes it.
+      return { ...state, backgroundColor: action.payload };
+    case 'TOGGLE_TILED':
+      return { ...state, showTiled: !state.showTiled };
+    case 'TOGGLE_DARK_MODE':
+      return { ...state, darkMode: !state.darkMode };
+    case 'TOGGLE_GALLERY':
+      return { ...state, galleryOpen: !state.galleryOpen };
+    case 'TOGGLE_EXPORT':
+      return { ...state, exportOpen: !state.exportOpen };
+    case 'RANDOMIZE_PARAMS':
+      return {
+        ...state,
+        params: randomizeParams(state.currentPattern) as ParamValues,
+      };
+    case 'RESET_PARAMS':
+      return { ...state, params: getDefaultParams(state.currentPattern) };
+    case 'LOAD_FROM_URL':
+      return {
+        ...state,
+        currentPattern: action.payload.patternId,
+        params: sanitizeParams(action.payload.patternId, action.payload.params),
+      };
+    case 'HYDRATE': {
+      const { tileSize, showTiled, darkMode, backgroundColor, patternId, params } = action.payload;
+      const next: AppState = { ...state };
+      if (typeof tileSize === 'number') next.tileSize = tileSize;
+      if (typeof backgroundColor === 'string')
+        next.backgroundColor = normalizeBackground(backgroundColor);
+      if (typeof showTiled === 'boolean') next.showTiled = showTiled;
+      if (typeof darkMode === 'boolean') next.darkMode = darkMode;
+      if (patternId && patterns[patternId]) {
+        next.currentPattern = patternId;
+        // Share links are untrusted: every field is checked by its schema.
+        next.params = sanitizeParams(patternId, params);
+      }
+      return next;
+    }
+    default:
+      return state;
+  }
+}
+
+const initialState: AppState = {
+  currentPattern: 'grid',
+  params: getDefaultParams('grid'),
+  tileSize: 128,
+  backgroundColor: TRANSPARENT_BACKGROUND,
+  showTiled: true,
+  darkMode: false,
+  galleryOpen: false,
+  exportOpen: false,
+};
+
+export function usePatternState() {
+  const [state, dispatch] = useReducer(patternReducer, initialState);
+
+  // Read the URL and saved settings after hydration, so the server HTML matches.
+  const hydrated = useRef(false);
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    const settings = getSettings();
+    const { patternId, params, background } = parseShareUrl(
+      new URLSearchParams(window.location.search)
+    );
+    dispatch({
+      type: 'HYDRATE',
+      payload: {
+        ...settings,
+        ...(patternId && params ? { patternId, params } : {}),
+        // A link with a colour wins over the saved setting.
+        ...(background ? { backgroundColor: background } : {}),
+      },
+    });
+  }, []);
+
+  // Keep the address bar in step, so a reload keeps the pattern.
+  const urlReady = useRef(false);
+  useEffect(() => {
+    if (!urlReady.current) {
+      urlReady.current = true;
+      return;
+    }
+    // A fast drag fires many changes. Write once the values settle.
+    const id = window.setTimeout(
+      () => updateUrl(state.currentPattern, state.params, state.backgroundColor),
+      300
+    );
+    return () => window.clearTimeout(id);
+  }, [state.currentPattern, state.params, state.backgroundColor]);
+
+  const setPattern = useCallback((patternId: PatternId) => {
+    dispatch({ type: 'SET_PATTERN', payload: patternId });
+  }, []);
+  const setParam = useCallback((key: string, value: string | number | boolean) => {
+    dispatch({ type: 'SET_PARAM', payload: { key, value } });
+  }, []);
+  const setParams = useCallback((params: ParamValues) => {
+    dispatch({ type: 'SET_PARAMS', payload: params });
+  }, []);
+  const setTileSize = useCallback((size: number) => {
+    dispatch({ type: 'SET_TILE_SIZE', payload: size });
+  }, []);
+  const setBackground = useCallback((color: string) => {
+    dispatch({ type: 'SET_BACKGROUND', payload: color });
+  }, []);
+  const toggleTiled = useCallback(() => dispatch({ type: 'TOGGLE_TILED' }), []);
+  const toggleDarkMode = useCallback(() => dispatch({ type: 'TOGGLE_DARK_MODE' }), []);
+  const toggleGallery = useCallback(() => dispatch({ type: 'TOGGLE_GALLERY' }), []);
+  const toggleExport = useCallback(() => dispatch({ type: 'TOGGLE_EXPORT' }), []);
+  const randomize = useCallback(() => dispatch({ type: 'RANDOMIZE_PARAMS' }), []);
+  const resetParams = useCallback(() => dispatch({ type: 'RESET_PARAMS' }), []);
+
+  const shareUrl = useMemo(
+    () => shareSearch(state.currentPattern, state.params, state.backgroundColor),
+    [state.currentPattern, state.params, state.backgroundColor]
+  );
+
+  return {
+    state,
+    setPattern,
+    setParam,
+    setParams,
+    setTileSize,
+    setBackground,
+    toggleTiled,
+    toggleDarkMode,
+    toggleGallery,
+    toggleExport,
+    randomize,
+    resetParams,
+    shareUrl,
+  };
+}

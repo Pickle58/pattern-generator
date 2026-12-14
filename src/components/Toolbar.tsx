@@ -1,0 +1,143 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from './ui/Button';
+import { usePatternContext } from '@/context/PatternContext';
+import {
+  buildOptimizedSvg,
+  copyToClipboard,
+  downloadFile,
+  generateCssBackground,
+} from '@/lib/export';
+import { Grid, Layout, Moon, Share2, Sun, Download, Copy, Check } from 'lucide-react';
+
+export function Toolbar() {
+  const { state, toggleTiled, toggleDarkMode, toggleGallery, toggleExport, shareUrl } =
+    usePatternContext();
+  const { currentPattern, params, tileSize, backgroundColor, showTiled, darkMode, galleryOpen } =
+    state;
+
+  const [onLightTab, setOnLightTab] = useState<'svg' | 'css'>('svg');
+  const [copied, setCopied] = useState<'css' | 'share' | null>(null);
+
+  const buildSvg = () => buildOptimizedSvg(currentPattern, params, tileSize, backgroundColor);
+
+  const handlePrimaryAction = async () => {
+    const svg = buildSvg();
+    if (onLightTab === 'svg') {
+      downloadFile(svg, `pattern-${currentPattern}.svg`, 'image/svg+xml');
+    } else {
+      await copyToClipboard(generateCssBackground(svg, backgroundColor));
+      setCopied('css');
+      setTimeout(() => setCopied(null), 2000);
+    }
+  };
+
+  const handleShare = async () => {
+    try {
+      await copyToClipboard(`${window.location.origin}${shareUrl}`);
+      setCopied('share');
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // Clipboard blocked: do nothing.
+    }
+  };
+
+  return (
+    <header className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-2">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Pattern Generator</h1>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={toggleTiled}
+          aria-pressed={showTiled}
+          aria-label="Toggle tiled view"
+          className={showTiled ? 'bg-primary-100 dark:bg-primary-900/30' : ''}
+        >
+          <Grid className="h-4 w-4" />
+          <span className="hidden sm:inline">Tiled</span>
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={toggleDarkMode}
+          aria-label={darkMode ? 'Light mode' : 'Dark mode'}
+        >
+          {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={toggleGallery}
+          aria-pressed={galleryOpen}
+          aria-label="Toggle gallery"
+          className={galleryOpen ? 'bg-primary-100 dark:bg-primary-900/30' : ''}
+        >
+          <Layout className="h-4 w-4" />
+          <span className="hidden sm:inline">Gallery</span>
+        </Button>
+
+        <div className="mx-1 hidden h-6 w-px bg-gray-200 dark:bg-gray-700 sm:block" />
+
+        <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800">
+          <Button
+            variant={onLightTab === 'svg' ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setOnLightTab('svg')}
+          >
+            SVG
+          </Button>
+          <Button
+            variant={onLightTab === 'css' ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setOnLightTab('css')}
+          >
+            CSS
+          </Button>
+        </div>
+
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={handlePrimaryAction}
+          aria-label={onLightTab === 'svg' ? 'Download SVG' : 'Copy CSS'}
+        >
+          {onLightTab === 'svg' ? (
+            <>
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Download</span>
+            </>
+          ) : copied === 'css' ? (
+            <>
+              <Check className="h-4 w-4" />
+              <span className="hidden sm:inline">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-4 w-4" />
+              <span className="hidden sm:inline">Copy CSS</span>
+            </>
+          )}
+        </Button>
+
+        <Button variant="ghost" size="sm" onClick={toggleExport}>
+          Export
+        </Button>
+
+        <Button variant="ghost" size="sm" onClick={handleShare} aria-label="Copy share link">
+          {copied === 'share' ? (
+            <Check className="h-4 w-4 text-green-500" />
+          ) : (
+            <Share2 className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+    </header>
+  );
+}

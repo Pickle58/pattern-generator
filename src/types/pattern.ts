@@ -1,0 +1,73 @@
+import { z } from 'zod';
+
+export type ParamValue = string | number | boolean;
+
+export interface ParamValues {
+  [key: string]: ParamValue;
+}
+
+export interface TileDimensions {
+  width: number;
+  height: number;
+}
+
+export interface PatternDefinition {
+  id: string;
+  name: string;
+  description: string;
+  thumbnail: string;
+  params: z.ZodObject<any>;
+  render: (params: any, tileSize: number) => React.ReactNode;
+  /** Set this when the seamless repeat is not the square tile size. */
+  getTileSize?: (params: any) => TileDimensions;
+}
+
+export type PatternId = 'grid' | 'dots' | 'waves' | 'hexagons' | 'noise';
+
+export interface GalleryItem {
+  id: string;
+  patternId: PatternId;
+  params: ParamValues;
+  /** Missing on items saved before the background setting existed. */
+  backgroundColor?: string;
+  thumbnail: string;
+  timestamp: number;
+  favorite: boolean;
+}
+
+export interface AppState {
+  currentPattern: PatternId;
+  params: ParamValues;
+  tileSize: number;
+  /** `transparent`, or a `#RRGGBB` colour drawn behind the pattern. */
+  backgroundColor: string;
+  showTiled: boolean;
+  darkMode: boolean;
+  galleryOpen: boolean;
+  exportOpen: boolean;
+}
+
+export type AppAction =
+  | { type: 'SET_PATTERN'; payload: PatternId }
+  | { type: 'SET_PARAM'; payload: { key: string; value: ParamValue } }
+  | { type: 'SET_PARAMS'; payload: ParamValues }
+  | { type: 'SET_TILE_SIZE'; payload: number }
+  | { type: 'SET_BACKGROUND'; payload: string }
+  | { type: 'TOGGLE_TILED' }
+  | { type: 'TOGGLE_DARK_MODE' }
+  | { type: 'TOGGLE_GALLERY' }
+  | { type: 'TOGGLE_EXPORT' }
+  | { type: 'RANDOMIZE_PARAMS' }
+  | { type: 'RESET_PARAMS' }
+  | { type: 'LOAD_FROM_URL'; payload: { patternId: PatternId; params: ParamValues } }
+  | {
+      type: 'HYDRATE';
+      payload: {
+        tileSize?: number;
+        backgroundColor?: string;
+        showTiled?: boolean;
+        darkMode?: boolean;
+        patternId?: PatternId;
+        params?: ParamValues;
+      };
+    };

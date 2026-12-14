@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "target": "es2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "jsx": "react-jsx",
+    "rootDir": ".",
+    "outDir": "node_modules/.cache/seam-test"
+  },
+  "include": ["src/lib/**/*.ts", "src/lib/**/*.tsx", "tests/**/*.ts"],
+  // The app config leaves tests out, but this config must build them.
+  "exclude": []
+}
