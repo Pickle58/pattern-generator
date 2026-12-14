@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
+import { pageMetadata } from '@/lib/metadata';
 import { SETTINGS_KEY } from '@/lib/storageKeys';
 import './globals.css';
 
@@ -14,48 +15,10 @@ const darkModeScript = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringi
 )})||'null');if(s&&s.darkMode===true)document.documentElement.classList.add('dark')}catch(e){}`;
 
 /**
- * The site's public address. Share links need full URLs for their preview
- * image, and the app lives under a base path on GitHub Pages, so the address
- * is written out here.
+ * The page tags, including the card a share link shows.
+ * They live in a small module so a test can read them.
  */
-const siteUrl = 'https://pickle58.github.io/pattern-generator/';
-const title = 'Seamless SVG Pattern Generator';
-const description =
-  'Create seamless SVG patterns for backgrounds and textures. Export an optimized SVG or a CSS background.';
-// The version tag makes the chat apps fetch the picture again after a change.
-const previewImage = `${siteUrl}preview.png?v=3`;
-
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
-  description,
-  icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
-  },
-  // A link pasted into chat or a message shows this card.
-  openGraph: {
-    type: 'website',
-    url: siteUrl,
-    siteName: title,
-    title,
-    description,
-    images: [
-      {
-        url: previewImage,
-        width: 1200,
-        height: 630,
-        alt: 'The headline Seamless SVG Pattern Generator over a seamless pattern of blue arcs on navy',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: [previewImage],
-  },
-};
+export const metadata: Metadata = pageMetadata;
 
 export const viewport: Viewport = {
   themeColor: [
