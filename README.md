@@ -16,7 +16,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
   - PNG image at 512, 1024, 2048 or 4096 px
 - **Gallery**: Save favorites, browse history (persisted in localStorage)
 - **Gallery backup**: Export the gallery to a JSON file, and import it again after clearing site data or on another browser. The file holds the patterns and their settings. Each picture is made again on import, so the file stays small. A file with a bad entry, or a pattern this app does not know, is skipped and reported.
-- **Dark Mode**: System-aware with manual toggle
+- **Dark Mode**: A manual toggle, saved with your settings. A short script in the page head applies the saved choice before the first paint, so a dark-mode load does not start white
 - **Responsive**: Works on mobile, tablet, desktop
 - **Keyboard Shortcuts**: `R` = Randomize, `Space` = Toggle tiled view
 
