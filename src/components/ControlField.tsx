@@ -39,11 +39,7 @@ export function ControlField({
       onClick={() => onToggleLock(paramKey)}
       aria-pressed={locked}
       aria-label={`${locked ? 'Unlock' : 'Lock'} ${label}`}
-      title={
-        locked
-          ? `Randomize keeps ${label.toLowerCase()}`
-          : `Randomize changes ${label.toLowerCase()}`
-      }
+      title={locked ? 'Randomize keeps this value' : 'Randomize changes this value'}
       className={`rounded p-1 transition-colors ${
         locked
           ? 'text-primary-600 dark:text-primary-400'

@@ -43,7 +43,7 @@ export const stripesSchema = z.object({
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
     .default('#3b82f6'),
-  // True draws the stripes down to the right, false down to the left.
+  // True draws the stripes that slant up to the right, false down to the right.
   direction: z.boolean().default(true),
 });
 
