@@ -132,7 +132,17 @@ export function getParamRange(zodType: any): { min: number; max: number; step: n
   return { min, max, step };
 }
 
+/**
+ * Labels for keys whose name does not say what the control does. A toggle label
+ * must say what a ticked box means, not only the name of the setting.
+ */
+const PARAM_LABELS: Record<string, string> = {
+  direction: 'Upward slant',
+};
+
 export function formatParamLabel(key: string): string {
+  if (PARAM_LABELS[key]) return PARAM_LABELS[key];
+
   return key
     .replace(/([A-Z])/g, ' $1')
     .replace(/^./, (str) => str.toUpperCase())
