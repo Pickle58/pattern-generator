@@ -13,13 +13,46 @@ const darkModeScript = `try{var s=JSON.parse(localStorage.getItem(${JSON.stringi
   SETTINGS_KEY
 )})||'null');if(s&&s.darkMode===true)document.documentElement.classList.add('dark')}catch(e){}`;
 
+/**
+ * The site's public address. Share links need full URLs for their preview
+ * image, and the app lives under a base path on GitHub Pages, so the address
+ * is written out here.
+ */
+const siteUrl = 'https://pickle58.github.io/pattern-generator/';
+const title = 'Seamless SVG Pattern Generator';
+const description =
+  'Create seamless SVG patterns for backgrounds and textures. Export an optimized SVG or a CSS background.';
+const previewImage = `${siteUrl}preview.png`;
+
 export const metadata: Metadata = {
-  title: 'Seamless SVG Pattern Generator',
-  description:
-    'Create seamless SVG patterns for backgrounds and textures. Export an optimized SVG or a CSS background.',
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',
+  },
+  // A link pasted into chat or a message shows this card.
+  openGraph: {
+    type: 'website',
+    url: siteUrl,
+    siteName: title,
+    title,
+    description,
+    images: [
+      {
+        url: previewImage,
+        width: 1200,
+        height: 630,
+        alt: 'A seamless Truchet pattern of blue arcs on a dark navy background',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [previewImage],
   },
 };
 
