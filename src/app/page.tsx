@@ -14,13 +14,23 @@ export default function Home() {
   const { state, toggleGallery, toggleExport, toggleTiled, randomize } = usePatternContext();
   const { darkMode, galleryOpen, exportOpen, tileSize, showTiled, backgroundColor } = state;
 
+  // Refs must be declared before the effects below that use them.
+  const themeReady = useRef(false);
+  const settingsLoaded = useRef(false);
+
+  // The inline script in layout.tsx sets the class from the saved setting
+  // before the first paint. This first run still holds the default, light
+  // value, so skip it, or it would remove that class before hydration lands.
   useEffect(() => {
+    if (!themeReady.current) {
+      themeReady.current = true;
+      return;
+    }
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
 
   // This effect runs before the saved settings are read.
   // Saving then would overwrite them with the defaults.
-  const settingsLoaded = useRef(false);
   useEffect(() => {
     if (!settingsLoaded.current) {
       settingsLoaded.current = true;
