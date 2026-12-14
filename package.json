@@ -6,6 +6,7 @@
     "dev": "next dev",
     "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/url.test.js && node node_modules/.cache/seam-test/tests/gallery.test.js && node node_modules/.cache/seam-test/tests/history.test.js && node node_modules/.cache/seam-test/tests/locks.test.js && node node_modules/.cache/seam-test/tests/labels.test.js",
     "build": "npm run test && next build",
+    "build:preview": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/scripts/build-preview-image.js",
     "start": "next start",
     "lint": "next lint",
     "format": "prettier --write ."
@@ -28,6 +29,7 @@
     "eslint": "8.57.0",
     "eslint-config-next": "14.2.3",
     "prettier": "3.2.5",
-    "prettier-plugin-tailwindcss": "0.5.11"
+    "prettier-plugin-tailwindcss": "0.5.11",
+    "sharp": "^0.35.6"
   }
 }

@@ -68,6 +68,14 @@ npm test
 
 The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a share link keeps the page path, the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
+### Preview Card Image
+
+```bash
+npm run build:preview
+```
+
+Redraws `public/preview.png`, the picture a chat app shows for a share link. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, then adds the headline, at 1200x630. A change to the picture needs a run, and the new file goes in the same commit.
+
 ### Build
 
 ```bash
@@ -85,6 +93,8 @@ npm run start
 ```
 public/
 └── preview.png          # Preview image for share links
+scripts/
+└── build-preview-image.ts  # Draws public/preview.png
 src/
 ├── app/
 │   ├── layout.tsx       # Root layout with metadata
