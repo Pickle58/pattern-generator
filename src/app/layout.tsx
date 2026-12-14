@@ -23,7 +23,7 @@ const title = 'Seamless SVG Pattern Generator';
 const description =
   'Create seamless SVG patterns for backgrounds and textures. Export an optimized SVG or a CSS background.';
 // The version tag makes the chat apps fetch the picture again after a change.
-const previewImage = `${siteUrl}preview.png?v=2`;
+const previewImage = `${siteUrl}preview.png?v=3`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
