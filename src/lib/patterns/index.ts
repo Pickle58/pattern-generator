@@ -1,6 +1,7 @@
 import { ParamValues, PatternDefinition, TileDimensions } from '../../types/pattern';
 import { renderGrid, gridThumbnail } from './grid';
 import { renderDots, dotsThumbnail } from './dots';
+import { renderStripes, stripesThumbnail } from './stripes';
 import { renderWaves, wavesThumbnail } from './waves';
 import { renderHexagons, hexagonsTileSize, hexagonsThumbnail } from './hexagons';
 import { renderNoise, noiseThumbnail } from './noise';
@@ -26,6 +27,14 @@ export const patterns: Record<string, PatternDefinition> = {
     thumbnail: svgDataUri(dotsThumbnail),
     params: patternSchemas.dots,
     render: renderDots,
+  },
+  stripes: {
+    id: 'stripes',
+    name: 'Stripes',
+    description: 'Diagonal stripes with adjustable width and gap',
+    thumbnail: svgDataUri(stripesThumbnail),
+    params: patternSchemas.stripes,
+    render: renderStripes,
   },
   waves: {
     id: 'waves',
@@ -54,7 +63,7 @@ export const patterns: Record<string, PatternDefinition> = {
   },
 };
 
-export const patternOrder = ['grid', 'dots', 'waves', 'hexagons', 'noise'] as const;
+export const patternOrder = ['grid', 'dots', 'stripes', 'waves', 'hexagons', 'noise'] as const;
 
 export function getPattern(id: string): PatternDefinition | undefined {
   return patterns[id];
@@ -78,8 +87,7 @@ export function sanitizeParams(patternId: string, raw: unknown): Record<string, 
   if (!pattern) return {};
 
   const fallback = pattern.params.parse({}) as Record<string, any>;
-  const candidate =
-    raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const candidate = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const shape = pattern.params.shape as Record<string, any>;
   const clean: Record<string, any> = { ...fallback };
 
