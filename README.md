@@ -15,6 +15,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
   - CSS `background-image` with data URI
   - PNG image at 512, 1024, 2048 or 4096 px
 - **Gallery**: Save favorites, browse history (persisted in localStorage)
+- **Gallery backup**: Export the gallery to a JSON file, and import it again after clearing site data or on another browser. The file holds the patterns and their settings. Each picture is made again on import, so the file stays small. A file with a bad entry, or a pattern this app does not know, is skipped and reported.
 - **Dark Mode**: System-aware with manual toggle
 - **Responsive**: Works on mobile, tablet, desktop
 - **Keyboard Shortcuts**: `R` = Randomize, `Space` = Toggle tiled view
@@ -57,7 +58,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, and the waves start and end at the same height. They also check that a share link keeps the background colour and drops a bad one. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, and the waves start and end at the same height. They also check that a share link keeps the background colour and drops a bad one, and that a gallery file keeps its patterns, skips bad entries and stops at the gallery limit of 20. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Build
 

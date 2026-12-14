@@ -3,7 +3,7 @@ import { TRANSPARENT_BACKGROUND } from './background';
 import { generatePatternSvg, svgToDataUri } from './export';
 
 const GALLERY_KEY = 'pattern-generator-gallery';
-const MAX_GALLERY_ITEMS = 20;
+export const MAX_GALLERY_ITEMS = 20;
 const SETTINGS_KEY = 'pattern-generator-settings';
 
 export interface Settings {

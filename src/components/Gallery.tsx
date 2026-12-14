@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Button } from './ui/Button';
 import { usePatternContext } from '@/context/PatternContext';
 import {
@@ -8,12 +8,15 @@ import {
   generateThumbnail,
   getGallery,
   removeFromGallery,
+  saveGallery,
   toggleFavorite,
 } from '@/lib/storage';
 import { getPattern } from '@/lib/patterns';
 import { normalizeBackground } from '@/lib/background';
+import { buildGalleryFile, mergeGallery, parseGalleryFile } from '@/lib/galleryFile';
+import { downloadFile } from '@/lib/export';
 import { GalleryItem } from '@/types/pattern';
-import { Heart, Trash2, X } from 'lucide-react';
+import { Download, Heart, Trash2, Upload, X } from 'lucide-react';
 
 interface GalleryProps {
   isOpen: boolean;
@@ -23,9 +26,14 @@ interface GalleryProps {
 export function Gallery({ isOpen, onClose }: GalleryProps) {
   const { state, setParams, setPattern, setBackground } = usePatternContext();
   const [items, setItems] = useState<GalleryItem[]>([]);
+  const [message, setMessage] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) setItems(getGallery());
+    if (isOpen) {
+      setItems(getGallery());
+      setMessage('');
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -53,6 +61,53 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
     setItems(getGallery());
   };
 
+  const handleExport = () => {
+    const saved = getGallery();
+    if (saved.length === 0) {
+      setMessage('There are no patterns to export.');
+      return;
+    }
+    downloadFile(buildGalleryFile(saved), 'pattern-gallery.json', 'application/json');
+    setMessage(`Exported ${saved.length} pattern${saved.length === 1 ? '' : 's'}.`);
+  };
+
+  const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (file.size > 2_000_000) {
+      setMessage('That file is too big. Pick a gallery file under 2 MB.');
+      return;
+    }
+
+    const result = parseGalleryFile(await file.text());
+    if (result.error) {
+      setMessage(result.error);
+      return;
+    }
+
+    // The picture comes from this app, never from the file.
+    const incoming = result.items.map((item) => ({
+      ...item,
+      thumbnail: generateThumbnail(item.patternId, item.params, 64, item.backgroundColor),
+    }));
+    const { items: merged, added } = mergeGallery(getGallery(), incoming);
+
+    saveGallery(merged);
+    setItems(merged);
+
+    const parts = [
+      added === 0
+        ? 'Every pattern in the file is already in the gallery.'
+        : `Imported ${added} pattern${added === 1 ? '' : 's'}.`,
+    ];
+    if (result.skipped > 0) {
+      parts.push(`Skipped ${result.skipped} bad ${result.skipped === 1 ? 'entry' : 'entries'}.`);
+    }
+    setMessage(parts.join(' '));
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -70,6 +125,36 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
             <Heart className="mr-1 h-4 w-4" />
             Save Current Pattern
           </Button>
+
+          <div className="mt-2 flex gap-2">
+            <Button variant="secondary" size="sm" className="flex-1" onClick={handleExport}>
+              <Download className="h-4 w-4" />
+              Export
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="h-4 w-4" />
+              Import
+            </Button>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={handleImport}
+          />
+
+          {message && (
+            <p aria-live="polite" className="mt-2 text-xs text-gray-600 dark:text-gray-300">
+              {message}
+            </p>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
