@@ -22,7 +22,8 @@ const siteUrl = 'https://pickle58.github.io/pattern-generator/';
 const title = 'Seamless SVG Pattern Generator';
 const description =
   'Create seamless SVG patterns for backgrounds and textures. Export an optimized SVG or a CSS background.';
-const previewImage = `${siteUrl}preview.png`;
+// The version tag makes the chat apps fetch the picture again after a change.
+const previewImage = `${siteUrl}preview.png?v=2`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
         url: previewImage,
         width: 1200,
         height: 630,
-        alt: 'A seamless Truchet pattern of blue arcs on a dark navy background',
+        alt: 'The headline Seamless SVG Pattern Generator over a seamless pattern of blue arcs on navy',
       },
     ],
   },
