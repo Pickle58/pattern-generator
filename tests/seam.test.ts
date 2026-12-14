@@ -5,6 +5,7 @@ import { snapSpacing } from '../src/lib/patterns/spacing';
 import { dotPositions } from '../src/lib/patterns/dots';
 import { hexTile } from '../src/lib/patterns/hexGeometry';
 import { stripeBands } from '../src/lib/patterns/stripes';
+import { brickRects } from '../src/lib/patterns/bricks';
 import { generatePatternBody } from '../src/lib/export';
 
 const EPS = 1e-6;
@@ -313,6 +314,83 @@ function inBand(
   const snapped = offset > rule.period - 1e-6 ? 0 : offset;
   return snapped <= rule.width + 1e-6;
 }
+
+test('bricks repeat across the seam and alternate in rows', () => {
+  for (const tile of [64, 128, 256]) {
+    for (const brickWidth of [8, 32, 64]) {
+      for (const brickHeight of [8, 24, 48]) {
+        for (const gap of [0, 3, 12]) {
+          for (const stagger of [true, false]) {
+            const params = { brickWidth, brickHeight, gap, color: '#3b82f6', stagger };
+            const body = generatePatternBody('bricks', params, tile);
+            const rects = [
+              ...body.matchAll(
+                /<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g
+              ),
+            ].map((m) => ({
+              x: Number(m[1]),
+              y: Number(m[2]),
+              width: Number(m[3]),
+              height: Number(m[4]),
+            }));
+            const label = `tile ${tile}, ${brickWidth}x${brickHeight}, gap ${gap}, stagger ${stagger}`;
+
+            assert.ok(rects.length > 0, `${label}: bricks must draw something`);
+
+            const pitchX = snapSpacing(brickWidth + gap, tile, false);
+            const pitchY = snapSpacing(brickHeight + gap, tile, stagger);
+            const cols = Math.round(tile / pitchX);
+            const rows = Math.round(tile / pitchY);
+
+            // Both pitches must divide the tile.
+            assert.ok(
+              Math.abs(cols * pitchX - tile) < EPS,
+              `${label}: the columns do not fit the tile`
+            );
+            assert.ok(
+              Math.abs(rows * pitchY - tile) < EPS,
+              `${label}: the rows do not fit the tile`
+            );
+            if (stagger) {
+              assert.equal(rows % 2, 0, `${label}: ${rows} rows do not pair up`);
+            }
+
+            // A brick must stay inside its cell, and must show whole.
+            for (const rect of rects) {
+              assert.ok(rect.width <= pitchX + EPS, `${label}: a brick is wider than its cell`);
+              assert.ok(rect.height <= pitchY + EPS, `${label}: a brick is taller than its cell`);
+              if (rect.x + rect.width > tile + 0.02) {
+                assert.ok(
+                  rects.some(
+                    (other) =>
+                      Math.abs(other.x - (rect.x - tile)) < 0.02 &&
+                      Math.abs(other.y - rect.y) < 0.02
+                  ),
+                  `${label}: the right edge loses part of a brick at x ${rect.x}`
+                );
+              }
+            }
+
+            // The rows must alternate, and the first row must match the next tile.
+            for (let row = 0; row < rows; row++) {
+              const inRow = rects.filter((rect) => Math.abs(rect.y - row * pitchY) < 0.02);
+              assert.ok(inRow.length > 0, `${label}: row ${row} is empty`);
+
+              for (const rect of inRow) {
+                const shift = ((rect.x % pitchX) + pitchX) % pitchX;
+                const wanted = stagger && row % 2 === 1 ? pitchX / 2 : 0;
+                assert.ok(
+                  Math.abs(shift - wanted) < 0.02 || Math.abs(shift - pitchX) < 0.02,
+                  `${label}: row ${row} starts at ${shift}, not ${wanted}`
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+});
 
 test('stripes join at the seam', () => {
   for (const tile of [64, 128, 256]) {
