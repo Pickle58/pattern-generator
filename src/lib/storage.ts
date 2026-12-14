@@ -1,5 +1,6 @@
 import { GalleryItem } from '../types/pattern';
 import { TRANSPARENT_BACKGROUND } from './background';
+import { DEFAULT_TILE_SIZE } from './tileSize';
 import { generatePatternSvg, svgToDataUri } from './export';
 
 const GALLERY_KEY = 'pattern-generator-gallery';
@@ -60,7 +61,7 @@ export function toggleFavorite(id: string): void {
 export function getSettings(): Settings {
   const fallback: Settings = {
     darkMode: false,
-    tileSize: 128,
+    tileSize: DEFAULT_TILE_SIZE,
     backgroundColor: TRANSPARENT_BACKGROUND,
     showTiled: true,
   };

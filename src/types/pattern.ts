@@ -30,6 +30,8 @@ export interface GalleryItem {
   params: ParamValues;
   /** Missing on items saved before the background setting existed. */
   backgroundColor?: string;
+  /** Missing on items saved before the tile size was kept. */
+  tileSize?: number;
   thumbnail: string;
   timestamp: number;
   favorite: boolean;

@@ -9,8 +9,7 @@ import { formatSpacing } from '@/lib/patterns/spacing';
 import { ColorPicker } from './ui/ColorPicker';
 import { Toggle } from './ui/Toggle';
 import { DEFAULT_BACKGROUND_COLOR, TRANSPARENT_BACKGROUND, isTransparent } from '@/lib/background';
-
-const TILE_SIZES = [64, 128, 256, 512];
+import { TILE_SIZES } from '@/lib/tileSize';
 
 export function ControlsPanel() {
   const { state, setParam, randomize, resetParams, setTileSize, setBackground } =

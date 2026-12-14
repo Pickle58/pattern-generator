@@ -5,6 +5,7 @@ import { randomizeParams } from '../lib/utils';
 import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
 import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
+import { DEFAULT_TILE_SIZE } from '../lib/tileSize';
 
 export function patternReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
@@ -70,7 +71,7 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
 const initialState: AppState = {
   currentPattern: 'grid',
   params: getDefaultParams('grid'),
-  tileSize: 128,
+  tileSize: DEFAULT_TILE_SIZE,
   backgroundColor: TRANSPARENT_BACKGROUND,
   showTiled: true,
   darkMode: false,
@@ -87,7 +88,7 @@ export function usePatternState() {
     if (hydrated.current) return;
     hydrated.current = true;
     const settings = getSettings();
-    const { patternId, params, background } = parseShareUrl(
+    const { patternId, params, background, tileSize } = parseShareUrl(
       new URLSearchParams(window.location.search)
     );
     dispatch({
@@ -95,8 +96,9 @@ export function usePatternState() {
       payload: {
         ...settings,
         ...(patternId && params ? { patternId, params } : {}),
-        // A link with a colour wins over the saved setting.
+        // A link wins over the saved setting. An old link has no size.
         ...(background ? { backgroundColor: background } : {}),
+        ...(tileSize ? { tileSize } : {}),
       },
     });
   }, []);
@@ -110,11 +112,11 @@ export function usePatternState() {
     }
     // A fast drag fires many changes. Write once the values settle.
     const id = window.setTimeout(
-      () => updateUrl(state.currentPattern, state.params, state.backgroundColor),
+      () => updateUrl(state.currentPattern, state.params, state.backgroundColor, state.tileSize),
       300
     );
     return () => window.clearTimeout(id);
-  }, [state.currentPattern, state.params, state.backgroundColor]);
+  }, [state.currentPattern, state.params, state.backgroundColor, state.tileSize]);
 
   const setPattern = useCallback((patternId: PatternId) => {
     dispatch({ type: 'SET_PATTERN', payload: patternId });
@@ -139,8 +141,8 @@ export function usePatternState() {
   const resetParams = useCallback(() => dispatch({ type: 'RESET_PARAMS' }), []);
 
   const shareUrl = useMemo(
-    () => shareSearch(state.currentPattern, state.params, state.backgroundColor),
-    [state.currentPattern, state.params, state.backgroundColor]
+    () => shareSearch(state.currentPattern, state.params, state.backgroundColor, state.tileSize),
+    [state.currentPattern, state.params, state.backgroundColor, state.tileSize]
   );
 
   return {

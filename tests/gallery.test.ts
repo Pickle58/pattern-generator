@@ -10,6 +10,7 @@ const SAVED: GalleryItem = {
   patternId: 'dots',
   params: { ...getDefaultParams('dots'), radius: 10 },
   backgroundColor: '#fde68a',
+  tileSize: 256,
   thumbnail: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>',
   timestamp: 1700000000000,
   favorite: true,
@@ -27,6 +28,7 @@ test('the gallery file keeps every pattern', () => {
   assert.equal(item.patternId, 'dots');
   assert.equal(item.params.radius, 10);
   assert.equal(item.backgroundColor, '#fde68a');
+  assert.equal(item.tileSize, 256);
   assert.equal(item.timestamp, 1700000000000);
   assert.equal(item.favorite, true);
   // The picture is rebuilt on import, so the file leaves it out.
@@ -71,6 +73,15 @@ test('a bad setting falls back to the default', () => {
   const result = parseGalleryFile(file);
   assert.equal(result.items.length, 1);
   assert.equal(result.items[0].params.spacing, getDefaultParams('dots').spacing);
+});
+
+test('an old entry, or a bad size, gets the default tile size', () => {
+  const old = JSON.parse(buildGalleryFile([SAVED]));
+  delete old.items[0].tileSize;
+  const bad = { ...old, items: [{ ...old.items[0], tileSize: 999 }] };
+
+  assert.equal(parseGalleryFile(JSON.stringify(old)).items[0].tileSize, 128);
+  assert.equal(parseGalleryFile(JSON.stringify(bad)).items[0].tileSize, 128);
 });
 
 test('the merge keeps one copy of each pattern', () => {
