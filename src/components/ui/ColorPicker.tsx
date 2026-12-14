@@ -1,21 +1,25 @@
 'use client';
 
-import { forwardRef, InputHTMLAttributes } from 'react';
+import { forwardRef, InputHTMLAttributes, ReactNode } from 'react';
 
-interface ColorPickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
+interface ColorPickerProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
   label?: string;
   value: string;
   onChange: (value: string) => void;
+  /** A small control shown at the end of the label row, such as a lock. */
+  lock?: ReactNode;
 }
 
 export const ColorPicker = forwardRef<HTMLInputElement, ColorPickerProps>(
-  ({ className = '', label, value, onChange, ...props }, ref) => {
+  ({ className = '', label, value, onChange, lock, ...props }, ref) => {
     return (
       <div className={`w-full ${className}`}>
         {label && (
-          <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-            {label}
-          </label>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
+            {lock}
+          </div>
         )}
         <div className="flex items-center gap-2">
           <input
