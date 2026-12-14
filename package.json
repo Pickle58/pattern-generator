@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/url.test.js && node node_modules/.cache/seam-test/tests/gallery.test.js && node node_modules/.cache/seam-test/tests/history.test.js && node node_modules/.cache/seam-test/tests/locks.test.js && node node_modules/.cache/seam-test/tests/labels.test.js",
+    "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/card.test.js && node node_modules/.cache/seam-test/tests/url.test.js && node node_modules/.cache/seam-test/tests/gallery.test.js && node node_modules/.cache/seam-test/tests/history.test.js && node node_modules/.cache/seam-test/tests/locks.test.js && node node_modules/.cache/seam-test/tests/labels.test.js",
     "build": "npm run test && next build",
     "build:preview": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/scripts/build-preview-image.js",
     "start": "next start",
