@@ -45,6 +45,15 @@ export function shareSearch(
   return `?${search.toString()}`;
 }
 
+/**
+ * The link to copy: the page address without its old query or hash, then the
+ * pattern query string. The path stays, because the app may live under one.
+ */
+export function shareLink(href: string, search: string): string {
+  const base = href.split('#')[0].split('?')[0];
+  return `${base}${search}`;
+}
+
 export function parseShareUrl(searchParams: URLSearchParams): {
   patternId: PatternId | null;
   params: ParamValues | null;
