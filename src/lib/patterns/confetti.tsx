@@ -12,7 +12,8 @@ export interface ConfettiDot {
  *
  * The seed gives every dot its place, so the tile looks the same on every visit
  * and in every export. A dot that reaches an edge is drawn on the edge opposite
- * too, so the repeat has no cut dots.
+ * too, and a dot near a corner is drawn in the corner opposite, so the repeat
+ * has no cut dots.
  */
 export function confettiDots(params: ConfettiParams, tileSize: number): ConfettiDot[] {
   const { count, radius, seed } = params;
@@ -23,13 +24,20 @@ export function confettiDots(params: ConfettiParams, tileSize: number): Confetti
     const x = random() * tileSize;
     const y = random() * tileSize;
 
-    dots.push({ x, y, r: radius });
+    // The places this dot must show, one per edge it reaches.
+    const shiftsX = [0];
+    if (x - radius < 0) shiftsX.push(tileSize);
+    if (x + radius > tileSize) shiftsX.push(-tileSize);
 
-    if (x - radius < 0) dots.push({ x: x + tileSize, y, r: radius });
-    if (x + radius > tileSize) dots.push({ x: x - tileSize, y, r: radius });
+    const shiftsY = [0];
+    if (y - radius < 0) shiftsY.push(tileSize);
+    if (y + radius > tileSize) shiftsY.push(-tileSize);
 
-    if (y - radius < 0) dots.push({ x, y: y + tileSize, r: radius });
-    if (y + radius > tileSize) dots.push({ x, y: y - tileSize, r: radius });
+    for (const dx of shiftsX) {
+      for (const dy of shiftsY) {
+        dots.push({ x: x + dx, y: y + dy, r: radius });
+      }
+    }
   }
 
   return dots;

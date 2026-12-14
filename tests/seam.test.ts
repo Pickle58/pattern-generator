@@ -396,13 +396,18 @@ test('truchet arcs meet at the cell edges and stay in the tile', () => {
 
 test('confetti keeps its dots and shows them whole at the edges', () => {
   for (const tile of [64, 128, 256]) {
-    for (const count of [1, 40]) {
+    for (const [count, radius] of [
+      [1, 4],
+      [40, 4],
+      // Big dots in a small tile: some land near a corner and cross two edges.
+      [400, 12],
+    ]) {
       for (const seed of [1, 99]) {
-        const params = { count, radius: 4, color: '#3b82f6', seed };
+        const params = { count, radius, color: '#3b82f6', seed };
         const dots = confettiDots(params, tile);
-        // A copy sits one tile outside on one axis, so the dots inside are the first ones.
+        // A copy sits one tile outside on an axis, so the dots inside are the first ones.
         const originals = dots.filter((d) => d.x >= 0 && d.x < tile && d.y >= 0 && d.y < tile);
-        const label = `tile ${tile}, ${count} dots, seed ${seed}`;
+        const label = `tile ${tile}, ${count} dots, radius ${radius}, seed ${seed}`;
 
         assert.equal(originals.length, count, `${label}: the tile needs ${count} dots`);
         assert.ok(
@@ -429,6 +434,24 @@ test('confetti keeps its dots and shows them whole at the edges', () => {
               onSheet(x, y),
               `${label}: the tile and the sheet differ at ${x}, ${y}`
             );
+          }
+        }
+
+        // Every copy of a dot that shows inside the tile must be drawn there,
+        // corners too. Another dot nearby must not hide a missing copy.
+        const hasCopy = (x: number, y: number) =>
+          dots.some((o) => Math.abs(o.x - x) < 0.01 && Math.abs(o.y - y) < 0.01);
+        for (const dot of originals) {
+          for (const k of [-1, 0, 1]) {
+            for (const m of [-1, 0, 1]) {
+              const cx = dot.x + k * tile;
+              const cy = dot.y + m * tile;
+              // The point of the tile nearest to this copy.
+              const nx = Math.min(Math.max(cx, 0), tile);
+              const ny = Math.min(Math.max(cy, 0), tile);
+              if (Math.hypot(cx - nx, cy - ny) > dot.r) continue;
+              assert.ok(hasCopy(cx, cy), `${label}: the tile misses the copy at ${cx}, ${cy}`);
+            }
           }
         }
       }
