@@ -9,6 +9,7 @@ import {
   downloadFile,
   generateCssBackground,
 } from '@/lib/export';
+import { shareLink } from '@/lib/url';
 import { Check, Copy, Download, Grid, Layout, Moon, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
 
 export function Toolbar() {
@@ -45,7 +46,7 @@ export function Toolbar() {
 
   const handleShare = async () => {
     try {
-      await copyToClipboard(`${window.location.origin}${shareUrl}`);
+      await copyToClipboard(shareLink(window.location.href, shareUrl));
       setCopied('share');
       setTimeout(() => setCopied(null), 2000);
     } catch {
