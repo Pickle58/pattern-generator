@@ -11,7 +11,8 @@ import { usePatternContext } from '@/context/PatternContext';
 import { saveSettings } from '@/lib/storage';
 
 export default function Home() {
-  const { state, toggleGallery, toggleExport, toggleTiled, randomize } = usePatternContext();
+  const { state, toggleGallery, toggleExport, toggleTiled, randomize, undo, redo } =
+    usePatternContext();
   const { hydrated, darkMode, galleryOpen, exportOpen, tileSize, showTiled, backgroundColor } =
     state;
 
@@ -40,6 +41,23 @@ export default function Home() {
           target.isContentEditable);
       if (typing) return;
 
+      const modifier = e.ctrlKey || e.metaKey;
+      if (modifier && (e.key === 'z' || e.key === 'Z')) {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (modifier && (e.key === 'y' || e.key === 'Y')) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      // A key with Ctrl, Cmd or Alt belongs to the browser or the system,
+      // so Ctrl+R can reload the page without randomizing first.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       if (e.key === 'r' || e.key === 'R') randomize();
       if (e.key === ' ') {
         e.preventDefault();
@@ -48,7 +66,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [randomize, toggleTiled]);
+  }, [randomize, toggleTiled, undo, redo]);
 
   return (
     <div className="flex min-h-screen flex-col">
