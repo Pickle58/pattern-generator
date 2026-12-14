@@ -47,6 +47,17 @@ export const bricksSchema = z.object({
   stagger: z.boolean().default(true),
 });
 
+export const confettiSchema = z.object({
+  count: z.number().int().min(1).max(400).default(120),
+  radius: z.number().min(0.5).max(16).default(3),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .default('#3b82f6'),
+  // The seed fixes where the dots fall, so the tile repeats exactly.
+  seed: z.number().min(0).max(10000).default(1),
+});
+
 export const truchetSchema = z.object({
   cellSize: z.number().min(8).max(128).default(32),
   strokeWidth: z.number().min(0.5).max(8).default(2),
@@ -100,6 +111,7 @@ export const patternSchemas = {
   dots: dotsSchema,
   bricks: bricksSchema,
   truchet: truchetSchema,
+  confetti: confettiSchema,
   stripes: stripesSchema,
   waves: wavesSchema,
   hexagons: hexagonsSchema,
@@ -110,6 +122,7 @@ export type GridParams = z.infer<typeof gridSchema>;
 export type DotsParams = z.infer<typeof dotsSchema>;
 export type BricksParams = z.infer<typeof bricksSchema>;
 export type TruchetParams = z.infer<typeof truchetSchema>;
+export type ConfettiParams = z.infer<typeof confettiSchema>;
 export type StripesParams = z.infer<typeof stripesSchema>;
 export type WavesParams = z.infer<typeof wavesSchema>;
 export type HexagonsParams = z.infer<typeof hexagonsSchema>;
@@ -120,6 +133,7 @@ export type AllParams =
   | DotsParams
   | BricksParams
   | TruchetParams
+  | ConfettiParams
   | StripesParams
   | WavesParams
   | HexagonsParams

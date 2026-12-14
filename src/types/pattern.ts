@@ -29,6 +29,7 @@ export type PatternId =
   | 'stripes'
   | 'waves'
   | 'truchet'
+  | 'confetti'
   | 'hexagons'
   | 'noise';
 

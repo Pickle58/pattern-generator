@@ -7,6 +7,8 @@ import { hexTile } from '../src/lib/patterns/hexGeometry';
 import { stripeBands } from '../src/lib/patterns/stripes';
 import { brickRects } from '../src/lib/patterns/bricks';
 import { cellValue, truchetArcs } from '../src/lib/patterns/truchet';
+import { confettiDots } from '../src/lib/patterns/confetti';
+import { seededRandom } from '../src/lib/random';
 import { generatePatternBody } from '../src/lib/export';
 
 const EPS = 1e-6;
@@ -390,6 +392,66 @@ test('truchet arcs meet at the cell edges and stay in the tile', () => {
   assert.equal(cellValue(0, 0, 1), 0.05130852316506207);
   const params = { cellSize: 32, strokeWidth: 2, color: '#3b82f6', seed: 7 };
   assert.notDeepEqual(truchetArcs({ ...params, seed: 8 }, 256), truchetArcs(params, 256));
+});
+
+test('confetti keeps its dots and shows them whole at the edges', () => {
+  for (const tile of [64, 128, 256]) {
+    for (const count of [1, 40]) {
+      for (const seed of [1, 99]) {
+        const params = { count, radius: 4, color: '#3b82f6', seed };
+        const dots = confettiDots(params, tile);
+        // A copy sits one tile outside on one axis, so the dots inside are the first ones.
+        const originals = dots.filter((d) => d.x >= 0 && d.x < tile && d.y >= 0 && d.y < tile);
+        const label = `tile ${tile}, ${count} dots, seed ${seed}`;
+
+        assert.equal(originals.length, count, `${label}: the tile needs ${count} dots`);
+        assert.ok(
+          dots.every((dot) => dot.r === params.radius),
+          `${label}: a dot has the wrong size`
+        );
+
+        // The dotted picture on an endless sheet: every dot repeats on a grid of tiles.
+        const around = (a: number, b: number) => {
+          const d = Math.abs(a - b) % tile;
+          return Math.min(d, tile - d);
+        };
+        const onSheet = (x: number, y: number) =>
+          originals.some((dot) => Math.hypot(around(x, dot.x), around(y, dot.y)) <= dot.r + EPS);
+        const inTile = (x: number, y: number) =>
+          dots.some((dot) => Math.hypot(x - dot.x, y - dot.y) <= dot.r + EPS);
+
+        // The tile must show the sheet: no missing part, and nothing extra.
+        const step = tile / 24;
+        for (let x = 0; x <= tile; x += step) {
+          for (let y = 0; y <= tile; y += step) {
+            assert.equal(
+              inTile(x, y),
+              onSheet(x, y),
+              `${label}: the tile and the sheet differ at ${x}, ${y}`
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // The seed fixes the dots, so a new seed gives a new picture.
+  const params = { count: 40, radius: 4, color: '#3b82f6', seed: 1 };
+  assert.notDeepEqual(confettiDots({ ...params, seed: 2 }, 128), confettiDots(params, 128));
+});
+
+test('the seeded random function repeats and stays in range', () => {
+  const first = seededRandom(7);
+  const second = seededRandom(7);
+  const other = seededRandom(8);
+
+  for (let i = 0; i < 20; i++) {
+    const value = first();
+    assert.ok(value >= 0 && value < 1, `draw ${i} is ${value}, not between 0 and 1`);
+    assert.equal(second(), value, `draw ${i} differs for the same seed`);
+  }
+
+  assert.notEqual(other(), seededRandom(7)(), 'a new seed gives a new start');
 });
 
 test('bricks repeat across the seam and alternate in rows', () => {
