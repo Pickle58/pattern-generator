@@ -48,7 +48,7 @@ export const bricksSchema = z.object({
 });
 
 export const truchetSchema = z.object({
-  size: z.number().min(8).max(128).default(32),
+  cellSize: z.number().min(8).max(128).default(32),
   strokeWidth: z.number().min(0.5).max(8).default(2),
   color: z
     .string()

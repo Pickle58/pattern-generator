@@ -7,12 +7,14 @@ export interface TruchetArc {
   /** Centre of the quarter circle, on a corner of the cell. */
   cx: number;
   cy: number;
-  /** Radius: half the cell, so the arc stays inside it. */
+  /** Half the cell, so the arc stays inside it. */
   r: number;
   x1: number;
   y1: number;
   x2: number;
   y2: number;
+  /** 1 bends the arc into the cell, 0 bends it the other way. */
+  sweep: 0 | 1;
 }
 
 /**
@@ -29,44 +31,62 @@ export function cellValue(col: number, row: number, seed: number): number {
 }
 
 /**
+ * A quarter circle around one corner of a cell, from the midpoint of one edge
+ * to the midpoint of the next. It bends into the cell, so it stays inside its
+ * own cell and the arc of the neighbour starts where it ends.
+ */
+function cornerArc(x: number, y: number, pitch: number, dx: number, dy: number): TruchetArc {
+  const r = pitch / 2;
+  const cx = x + dx * pitch;
+  const cy = y + dy * pitch;
+  // Toward the cell, along each axis.
+  const ix = dx === 0 ? 1 : -1;
+  const iy = dy === 0 ? 1 : -1;
+
+  return {
+    cx,
+    cy,
+    r,
+    x1: cx + ix * r,
+    y1: cy,
+    x2: cx,
+    y2: cy + iy * r,
+    sweep: ix * iy > 0 ? 1 : 0,
+  };
+}
+
+/**
  * The quarter circles of every cell.
  *
- * Each cell holds two arcs, and the two ways to place them both end on the four
- * edge midpoints. The neighbours use the same midpoints, so the arcs join
- * whichever way the cells fall. The arcs never leave their cell, so the tile
- * needs no wrap and repeats as a plain block.
+ * Each cell holds two arcs around opposite corners. Both pairs of corners use
+ * the four edge midpoints, so the neighbours join whichever way the cells
+ * fall, and the tile repeats as a plain block.
  */
 export function truchetArcs(params: TruchetParams, tileSize: number): TruchetArc[] {
-  const { size, seed } = params;
+  const { cellSize, seed } = params;
 
   // The cell size must divide the tile, or the cells shift at the seam.
-  const pitch = snapSpacing(size, tileSize, false);
+  const pitch = snapSpacing(cellSize, tileSize, false);
   const count = Math.round(tileSize / pitch);
-  const r = pitch / 2;
 
   const arcs: TruchetArc[] = [];
 
   for (let row = 0; row < count; row++) {
     for (let col = 0; col < count; col++) {
-      const x = col * pitch;
-      const y = row * pitch;
+      // One of the two pairs of opposite corners.
+      const corners: Array<[number, number]> =
+        cellValue(col, row, seed) < 0.5
+          ? [
+              [0, 0],
+              [1, 1],
+            ]
+          : [
+              [1, 0],
+              [0, 1],
+            ];
 
-      if (cellValue(col, row, seed) < 0.5) {
-        // Arc around the top left corner, and around the bottom right corner.
-        arcs.push({ cx: x, cy: y, r, x1: x + r, y1: y, x2: x, y2: y + r });
-        arcs.push({
-          cx: x + pitch,
-          cy: y + pitch,
-          r,
-          x1: x + r,
-          y1: y + pitch,
-          x2: x + pitch,
-          y2: y + r,
-        });
-      } else {
-        // Arc around the top right corner, and around the bottom left corner.
-        arcs.push({ cx: x + pitch, cy: y, r, x1: x + pitch, y1: y + r, x2: x + r, y2: y });
-        arcs.push({ cx: x, cy: y + pitch, r, x1: x, y1: y + r, x2: x + r, y2: y + pitch });
+      for (const [dx, dy] of corners) {
+        arcs.push(cornerArc(col * pitch, row * pitch, pitch, dx, dy));
       }
     }
   }
@@ -79,7 +99,7 @@ export function truchetPath(params: TruchetParams, tileSize: number): string {
   return truchetArcs(params, tileSize)
     .map(
       (a) =>
-        `M ${round(a.x1)} ${round(a.y1)} A ${round(a.r)} ${round(a.r)} 0 0 1 ${round(a.x2)} ${round(a.y2)}`
+        `M ${round(a.x1)} ${round(a.y1)} A ${round(a.r)} ${round(a.r)} 0 0 ${a.sweep} ${round(a.x2)} ${round(a.y2)}`
     )
     .join(' ');
 }
