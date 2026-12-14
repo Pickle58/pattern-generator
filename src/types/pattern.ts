@@ -22,7 +22,15 @@ export interface PatternDefinition {
   getTileSize?: (params: any) => TileDimensions;
 }
 
-export type PatternId = 'grid' | 'dots' | 'bricks' | 'stripes' | 'waves' | 'hexagons' | 'noise';
+export type PatternId =
+  | 'grid'
+  | 'dots'
+  | 'bricks'
+  | 'stripes'
+  | 'waves'
+  | 'truchet'
+  | 'hexagons'
+  | 'noise';
 
 export interface GalleryItem {
   id: string;

@@ -6,10 +6,11 @@ import {
   normalizeBackground,
 } from './background';
 import { dotPositions } from './patterns/dots';
-import type { BricksParams, DotsParams } from './schemas';
+import type { BricksParams, DotsParams, TruchetParams } from './schemas';
 import { hexTile } from './patterns/hexGeometry';
 import { snapSpacing } from './patterns/spacing';
 import { brickRects } from './patterns/bricks';
+import { truchetPath } from './patterns/truchet';
 import { stripeBands } from './patterns/stripes';
 
 export function optimizeSvg(svg: string): string {
@@ -36,6 +37,8 @@ export function generatePatternBody(
       return generateBricksSvg(params, tileSize);
     case 'stripes':
       return generateStripesSvg(params, tileSize);
+    case 'truchet':
+      return generateTruchetSvg(params, tileSize);
     case 'waves':
       return generateWavesSvg(params, tileSize);
     case 'hexagons':
@@ -114,6 +117,13 @@ function generateDotsSvg(params: Record<string, any>, tileSize: number): string 
   return dotPositions(params as DotsParams, tileSize)
     .map(({ cx, cy }) => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"/>`)
     .join('');
+}
+
+function generateTruchetSvg(params: Record<string, any>, tileSize: number): string {
+  const { color, strokeWidth } = params;
+  const d = truchetPath(params as TruchetParams, tileSize);
+
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
 }
 
 function generateBricksSvg(params: Record<string, any>, tileSize: number): string {

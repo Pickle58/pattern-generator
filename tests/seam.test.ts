@@ -6,6 +6,7 @@ import { dotPositions } from '../src/lib/patterns/dots';
 import { hexTile } from '../src/lib/patterns/hexGeometry';
 import { stripeBands } from '../src/lib/patterns/stripes';
 import { brickRects } from '../src/lib/patterns/bricks';
+import { truchetArcs } from '../src/lib/patterns/truchet';
 import { generatePatternBody } from '../src/lib/export';
 
 const EPS = 1e-6;
@@ -314,6 +315,67 @@ function inBand(
   const snapped = offset > rule.period - 1e-6 ? 0 : offset;
   return snapped <= rule.width + 1e-6;
 }
+
+test('truchet arcs meet at the cell edges and repeat', () => {
+  for (const tile of [64, 128, 256]) {
+    for (const size of [8, 32, 64]) {
+      const params = { size, strokeWidth: 2, color: '#3b82f6', seed: 7 };
+      const pitch = snapSpacing(size, tile, false);
+      const count = Math.round(tile / pitch);
+      const arcs = truchetArcs(params, tile);
+      const label = `tile ${tile}, size ${size}`;
+      const half = pitch / 2;
+
+      // The cells must fill the tile, with two arcs each.
+      assert.ok(Math.abs(count * pitch - tile) < EPS, `${label}: the cells do not fit the tile`);
+      assert.equal(arcs.length, count * count * 2, `${label}: two arcs per cell`);
+
+      const onHalfStep = (value: number) =>
+        Math.abs(value / half - Math.round(value / half)) < 0.02;
+      const ends = new Set<string>();
+
+      for (const arc of arcs) {
+        assert.ok(Math.abs(arc.r - half) < EPS, `${label}: an arc is not a quarter of its cell`);
+        // A centre must sit on a cell corner, or the arc crosses the cell.
+        assert.ok(
+          onHalfStep(arc.cx) && onHalfStep(arc.cy),
+          `${label}: an arc centre is inside a cell`
+        );
+
+        for (const [x, y] of [
+          [arc.x1, arc.y1],
+          [arc.x2, arc.y2],
+        ]) {
+          assert.ok(onHalfStep(x) && onHalfStep(y), `${label}: an arc ends off a cell edge`);
+          assert.ok(x >= -0.02 && x <= tile + 0.02, `${label}: an arc leaves the tile at x ${x}`);
+          assert.ok(y >= -0.02 && y <= tile + 0.02, `${label}: an arc leaves the tile at y ${y}`);
+          ends.add(`${Math.round(x * 100)}:${Math.round(y * 100)}`);
+        }
+      }
+
+      // Every edge midpoint is used, so the neighbours join whatever the cells hold.
+      for (let i = 0; i < count; i++) {
+        const mid = (i + 0.5) * pitch;
+        for (const [x, y] of [
+          [mid, 0],
+          [tile, mid],
+          [mid, tile],
+          [0, mid],
+        ]) {
+          assert.ok(
+            ends.has(`${Math.round(x * 100)}:${Math.round(y * 100)}`),
+            `${label}: the edge midpoint at ${x}, ${y} is open`
+          );
+        }
+      }
+    }
+  }
+
+  // The arrangement is fixed: the same seed gives the same picture.
+  const params = { size: 32, strokeWidth: 2, color: '#3b82f6', seed: 7 };
+  assert.deepEqual(truchetArcs(params, 256), truchetArcs(params, 256));
+  assert.notDeepEqual(truchetArcs(params, 256), truchetArcs({ ...params, seed: 8 }, 256));
+});
 
 test('bricks repeat across the seam and alternate in rows', () => {
   for (const tile of [64, 128, 256]) {

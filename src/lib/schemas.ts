@@ -47,6 +47,17 @@ export const bricksSchema = z.object({
   stagger: z.boolean().default(true),
 });
 
+export const truchetSchema = z.object({
+  size: z.number().min(8).max(128).default(32),
+  strokeWidth: z.number().min(0.5).max(8).default(2),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .default('#3b82f6'),
+  // The seed picks the fixed arrangement of the arcs.
+  seed: z.number().min(0).max(10000).default(1),
+});
+
 export const stripesSchema = z.object({
   width: z.number().min(1).max(64).default(12),
   gap: z.number().min(0).max(64).default(12),
@@ -88,6 +99,7 @@ export const patternSchemas = {
   grid: gridSchema,
   dots: dotsSchema,
   bricks: bricksSchema,
+  truchet: truchetSchema,
   stripes: stripesSchema,
   waves: wavesSchema,
   hexagons: hexagonsSchema,
@@ -97,6 +109,7 @@ export const patternSchemas = {
 export type GridParams = z.infer<typeof gridSchema>;
 export type DotsParams = z.infer<typeof dotsSchema>;
 export type BricksParams = z.infer<typeof bricksSchema>;
+export type TruchetParams = z.infer<typeof truchetSchema>;
 export type StripesParams = z.infer<typeof stripesSchema>;
 export type WavesParams = z.infer<typeof wavesSchema>;
 export type HexagonsParams = z.infer<typeof hexagonsSchema>;
@@ -106,6 +119,7 @@ export type AllParams =
   | GridParams
   | DotsParams
   | BricksParams
+  | TruchetParams
   | StripesParams
   | WavesParams
   | HexagonsParams

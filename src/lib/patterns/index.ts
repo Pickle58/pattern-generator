@@ -4,6 +4,7 @@ import { renderDots, dotsThumbnail } from './dots';
 import { renderBricks, bricksThumbnail } from './bricks';
 import { renderStripes, stripesThumbnail } from './stripes';
 import { renderWaves, wavesThumbnail } from './waves';
+import { renderTruchet, truchetThumbnail } from './truchet';
 import { renderHexagons, hexagonsTileSize, hexagonsThumbnail } from './hexagons';
 import { renderNoise, noiseThumbnail } from './noise';
 import { patternSchemas } from '../schemas';
@@ -53,6 +54,14 @@ export const patterns: Record<string, PatternDefinition> = {
     params: patternSchemas.waves,
     render: renderWaves,
   },
+  truchet: {
+    id: 'truchet',
+    name: 'Truchet',
+    description: 'Quarter circles in a grid, joined at the cell edges',
+    thumbnail: svgDataUri(truchetThumbnail),
+    params: patternSchemas.truchet,
+    render: renderTruchet,
+  },
   hexagons: {
     id: 'hexagons',
     name: 'Hexagons',
@@ -78,6 +87,7 @@ export const patternOrder = [
   'bricks',
   'stripes',
   'waves',
+  'truchet',
   'hexagons',
   'noise',
 ] as const;
