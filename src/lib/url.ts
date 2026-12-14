@@ -5,6 +5,7 @@ import {
   normalizeBackground,
   readBackgroundParam,
 } from './background';
+import { DEFAULT_TILE_SIZE, readTileSize } from './tileSize';
 
 export function encodeParams(params: ParamValues): string {
   try {
@@ -27,15 +28,18 @@ export function decodeParams(encoded: string): ParamValues | null {
   }
 }
 
-/** The query string that holds a pattern, its params and its background. */
+/** The query string that holds a pattern, its params, its background and its tile size. */
 export function shareSearch(
   patternId: PatternId,
   params: ParamValues,
-  background: string = TRANSPARENT_BACKGROUND
+  background: string = TRANSPARENT_BACKGROUND,
+  tileSize: number = DEFAULT_TILE_SIZE
 ): string {
   const search = new URLSearchParams();
   search.set('type', patternId);
   search.set('p', encodeParams(params));
+  // The size is always written: a reader may keep a different one.
+  search.set('t', String(tileSize));
   // Transparent is the same as no colour, so the link stays short.
   if (!isTransparent(background)) search.set('bg', normalizeBackground(background));
   return `?${search.toString()}`;
@@ -45,20 +49,23 @@ export function parseShareUrl(searchParams: URLSearchParams): {
   patternId: PatternId | null;
   params: ParamValues | null;
   background: string | null;
+  tileSize: number | null;
 } {
   const type = searchParams.get('type') as PatternId | null;
   const encoded = searchParams.get('p');
   const params = encoded ? decodeParams(encoded) : null;
   const background = readBackgroundParam(searchParams.get('bg'));
-  return { patternId: type, params, background };
+  const tileSize = readTileSize(searchParams.get('t'));
+  return { patternId: type, params, background, tileSize };
 }
 
 export function updateUrl(
   patternId: PatternId,
   params: ParamValues,
-  background: string = TRANSPARENT_BACKGROUND
+  background: string = TRANSPARENT_BACKGROUND,
+  tileSize: number = DEFAULT_TILE_SIZE
 ): void {
   if (typeof window === 'undefined') return;
   // A query string alone keeps the current path.
-  window.history.replaceState({}, '', shareSearch(patternId, params, background));
+  window.history.replaceState({}, '', shareSearch(patternId, params, background, tileSize));
 }

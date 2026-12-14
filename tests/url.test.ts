@@ -22,6 +22,19 @@ test('a link ignores a bad background', () => {
   assert.equal(parsed.background, null);
 });
 
+test('a share link keeps the tile size', () => {
+  const parsed = parseShareUrl(
+    new URLSearchParams(shareSearch('grid', { spacing: 32 }, 'transparent', 256))
+  );
+
+  assert.equal(parsed.tileSize, 256);
+});
+
+test('a link with no tile size, or a bad one, leaves the saved setting', () => {
+  assert.equal(parseShareUrl(new URLSearchParams('type=grid')).tileSize, null);
+  assert.equal(parseShareUrl(new URLSearchParams('type=grid&t=100')).tileSize, null);
+});
+
 test('params survive the round trip', () => {
   const params = { radius: 8, stagger: true, color: '#3b82f6' };
   assert.deepEqual(decodeParams(encodeParams(params)), params);

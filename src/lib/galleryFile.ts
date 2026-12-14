@@ -1,6 +1,7 @@
 import { GalleryItem, PatternId } from '../types/pattern';
 import { patterns, sanitizeParams } from './patterns';
 import { normalizeBackground } from './background';
+import { normalizeTileSize } from './tileSize';
 import { MAX_GALLERY_ITEMS } from './storage';
 
 export const GALLERY_FILE_VERSION = 1;
@@ -30,6 +31,7 @@ export function buildGalleryFile(items: GalleryItem[], exportedAt: Date = new Da
       patternId: item.patternId,
       params: item.params,
       backgroundColor: normalizeBackground(item.backgroundColor),
+      tileSize: normalizeTileSize(item.tileSize),
       timestamp: item.timestamp,
       favorite: item.favorite,
     })),
@@ -98,6 +100,8 @@ function readEntry(raw: unknown, now: number): GalleryEntry | null {
     patternId: patternId as PatternId,
     params: sanitizeParams(patternId, params),
     backgroundColor: normalizeBackground(value.backgroundColor),
+    // A file from before the tile size was saved gets the default size.
+    tileSize: normalizeTileSize(value.tileSize),
     timestamp: typeof timestamp === 'number' && Number.isFinite(timestamp) ? timestamp : now,
     favorite: value.favorite === true,
   };

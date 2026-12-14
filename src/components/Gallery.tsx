@@ -24,7 +24,7 @@ interface GalleryProps {
 }
 
 export function Gallery({ isOpen, onClose }: GalleryProps) {
-  const { state, setParams, setPattern, setBackground } = usePatternContext();
+  const { state, setParams, setPattern, setBackground, setTileSize } = usePatternContext();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [message, setMessage] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -47,6 +47,8 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
     setParams(item.params);
     // Items saved before this field existed restore as transparent.
     setBackground(normalizeBackground(item.backgroundColor));
+    // Items saved before this field existed keep the current tile size.
+    if (item.tileSize) setTileSize(item.tileSize);
     onClose();
   };
 
@@ -55,6 +57,7 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
       patternId: state.currentPattern,
       params: state.params,
       backgroundColor: state.backgroundColor,
+      tileSize: state.tileSize,
       thumbnail: generateThumbnail(state.currentPattern, state.params, 64, state.backgroundColor),
       favorite: false,
     });
