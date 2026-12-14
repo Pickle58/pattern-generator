@@ -38,6 +38,8 @@ export interface GalleryItem {
 }
 
 export interface AppState {
+  /** True once the saved settings and the link have been read. */
+  hydrated: boolean;
   currentPattern: PatternId;
   params: ParamValues;
   tileSize: number;
