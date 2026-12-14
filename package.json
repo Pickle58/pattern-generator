@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/url.test.js",
+    "test": "tsc -p tsconfig.test.json && node node_modules/.cache/seam-test/tests/seam.test.js && node node_modules/.cache/seam-test/tests/url.test.js && node node_modules/.cache/seam-test/tests/gallery.test.js",
     "build": "npm run test && next build",
     "start": "next start",
     "lint": "next lint",
