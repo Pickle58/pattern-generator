@@ -63,6 +63,8 @@ export interface AppState {
   future: PatternSnapshot[];
   /** The control that changed last, used to group a fast drag into one step. */
   lastEdit: { key: string; at: number } | null;
+  /** Parameter keys that Randomize must not change. */
+  locked: string[];
 }
 
 export type AppAction =
@@ -79,6 +81,7 @@ export type AppAction =
   | { type: 'RESET_PARAMS'; at: number }
   | { type: 'UNDO' }
   | { type: 'REDO' }
+  | { type: 'TOGGLE_LOCK'; key: string }
   | { type: 'LOAD_FROM_URL'; payload: { patternId: PatternId; params: ParamValues } }
   | {
       type: 'HYDRATE';

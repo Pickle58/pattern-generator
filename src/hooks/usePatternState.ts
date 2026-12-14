@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { AppState, AppAction, PatternId, PatternSnapshot, ParamValues } from '../types/pattern';
 import { HISTORY_LIMIT, recordStep } from '../lib/history';
 import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
-import { randomizeParams } from '../lib/utils';
+import { fixVisibility, randomizeParams } from '../lib/utils';
 import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
 import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
@@ -79,11 +79,22 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
       return { ...state, galleryOpen: !state.galleryOpen };
     case 'TOGGLE_EXPORT':
       return { ...state, exportOpen: !state.exportOpen };
-    case 'RANDOMIZE_PARAMS':
+    case 'RANDOMIZE_PARAMS': {
+      const params = { ...(randomizeParams(state.currentPattern) as ParamValues) };
+      // A locked control keeps its value, so a colour you like survives.
+      for (const key of state.locked) {
+        if (key in state.params) params[key] = state.params[key];
+      }
+      // The locked values can hide the pattern, so check the final result.
+      fixVisibility(params, state.locked);
+      return { ...state, ...withStep(state, 'params', action.at), params };
+    }
+    case 'TOGGLE_LOCK':
       return {
         ...state,
-        ...withStep(state, 'params', action.at),
-        params: randomizeParams(state.currentPattern) as ParamValues,
+        locked: state.locked.includes(action.key)
+          ? state.locked.filter((key) => key !== action.key)
+          : [...state.locked, action.key],
       };
     case 'RESET_PARAMS':
       return {
@@ -132,6 +143,7 @@ export const initialState: AppState = {
   history: [],
   future: [],
   lastEdit: null,
+  locked: [],
 };
 
 export function usePatternState() {
@@ -191,6 +203,7 @@ export function usePatternState() {
   }, []);
   const undo = useCallback(() => dispatch({ type: 'UNDO' }), []);
   const redo = useCallback(() => dispatch({ type: 'REDO' }), []);
+  const toggleLock = useCallback((key: string) => dispatch({ type: 'TOGGLE_LOCK', key }), []);
   const toggleTiled = useCallback(() => dispatch({ type: 'TOGGLE_TILED' }), []);
   const toggleDarkMode = useCallback(() => dispatch({ type: 'TOGGLE_DARK_MODE' }), []);
   const toggleGallery = useCallback(() => dispatch({ type: 'TOGGLE_GALLERY' }), []);
@@ -218,6 +231,7 @@ export function usePatternState() {
     resetParams,
     undo,
     redo,
+    toggleLock,
     canUndo: state.history.length > 0,
     canRedo: state.future.length > 0,
     shareUrl,

@@ -12,9 +12,9 @@ import { DEFAULT_BACKGROUND_COLOR, TRANSPARENT_BACKGROUND, isTransparent } from 
 import { TILE_SIZES } from '@/lib/tileSize';
 
 export function ControlsPanel() {
-  const { state, setParam, randomize, resetParams, setTileSize, setBackground } =
+  const { state, setParam, randomize, resetParams, setTileSize, setBackground, toggleLock } =
     usePatternContext();
-  const { currentPattern, params, tileSize, backgroundColor } = state;
+  const { currentPattern, params, tileSize, backgroundColor, locked } = state;
 
   const pattern = useMemo(() => getPattern(currentPattern), [currentPattern]);
   const schema = pattern?.params;
@@ -50,6 +50,8 @@ export function ControlsPanel() {
             schema={zodType}
             value={params[key]}
             onChange={setParam}
+            locked={locked.includes(key)}
+            onToggleLock={toggleLock}
             valueLabel={
               key === 'spacing' && showsSpacing
                 ? formatSpacing(Number(params.spacing), tileSize, staggered)
@@ -124,6 +126,12 @@ export function ControlsPanel() {
             Reset
           </Button>
         </div>
+
+        {locked.length > 0 && (
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Locked controls stay as they are when you randomize.
+          </p>
+        )}
       </div>
     </div>
   );

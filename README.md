@@ -20,6 +20,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 - **Gallery backup**: Export the gallery to a JSON file, and import it again after clearing site data or on another browser. The file holds the patterns and their settings. Each picture is made again on import, so the file stays small. A file with a bad entry, or a pattern this app does not know, is skipped and reported.
 - **Dark Mode**: A manual toggle, saved with your settings. A short script in the page head applies the saved choice before the first paint, so a dark-mode load does not start white
 - **Responsive**: Works on mobile, tablet, desktop
+- **Lock a control**: Each control has a small lock. A locked control keeps its value when you randomize, so a colour you like survives. Locking is for the current visit, not saved with your settings
 - **Undo and redo**: A randomize, a reset or a fast slider drag can be undone. A quick drag counts as one step, and the history keeps 50 steps
 - **Keyboard Shortcuts**: `R` = Randomize, `Space` = Toggle tiled view, `Ctrl/Cmd+Z` = Undo, `Ctrl/Cmd+Shift+Z` = Redo
 
@@ -61,7 +62,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, and that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Build
 

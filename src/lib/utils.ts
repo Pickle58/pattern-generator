@@ -48,32 +48,44 @@ export function randomizeParams(patternId: string): Record<string, any> {
           (c: any) => c.kind === 'regex' && String(c.regex).includes('0-9A-F')
         );
         result[key] = isColor
-          ? `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`
+          ? `#${Math.floor(Math.random() * 0xffffff)
+              .toString(16)
+              .padStart(6, '0')}`
           : 'default';
         break;
       }
       default: {
-        const defaultValue =
-          typeof def.defaultValue === 'function' ? def.defaultValue() : null;
+        const defaultValue = typeof def.defaultValue === 'function' ? def.defaultValue() : null;
         result[key] = defaultValue ?? null;
       }
     }
   }
 
-  // A pattern with Fill off and no stroke would be invisible.
-  if (
-    'fill' in result &&
-    result.fill === false &&
-    typeof result.strokeWidth === 'number' &&
-    result.strokeWidth < 0.5
-  ) {
-    result.strokeWidth = 0.5;
-  }
+  fixVisibility(result);
 
   return result;
 }
 
-export function getParamControlType(zodType: any): 'slider' | 'color' | 'text' | 'toggle' | 'number' {
+/**
+ * A pattern with Fill off and no stroke is invisible. Raise the stroke, or turn
+ * Fill on when the stroke is locked. When both are locked, keep the choice the
+ * user made.
+ */
+export function fixVisibility(params: Record<string, any>, locked: string[] = []): void {
+  if (!('fill' in params) || params.fill !== false) return;
+  if (typeof params.strokeWidth !== 'number' || params.strokeWidth >= 0.5) return;
+
+  if (locked.includes('strokeWidth')) {
+    if (!locked.includes('fill')) params.fill = true;
+    return;
+  }
+
+  params.strokeWidth = 0.5;
+}
+
+export function getParamControlType(
+  zodType: any
+): 'slider' | 'color' | 'text' | 'toggle' | 'number' {
   const def = getDef(zodType);
 
   if (def.typeName === 'ZodBoolean') return 'toggle';

@@ -59,7 +59,8 @@ export default function Home() {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key === 'r' || e.key === 'R') randomize();
-      if (e.key === ' ') {
+      // A focused button uses Space to activate itself, so leave that key alone.
+      if (e.key === ' ' && target?.tagName !== 'BUTTON') {
         e.preventDefault();
         toggleTiled();
       }
