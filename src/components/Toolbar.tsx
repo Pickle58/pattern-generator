@@ -29,7 +29,7 @@ export function Toolbar() {
     state;
 
   const [onLightTab, setOnLightTab] = useState<'svg' | 'css'>('svg');
-  const [copied, setCopied] = useState<'css' | 'share' | null>(null);
+  const [copied, setCopied] = useState<'css' | 'share' | 'failed' | null>(null);
 
   const buildSvg = () => buildOptimizedSvg(currentPattern, params, tileSize, backgroundColor);
 
@@ -45,14 +45,15 @@ export function Toolbar() {
   };
 
   const handleShare = async () => {
-    try {
-      await copyToClipboard(shareLink(window.location.href, shareUrl));
-      setCopied('share');
-      setTimeout(() => setCopied(null), 2000);
-    } catch {
-      // Clipboard blocked: do nothing.
-    }
+    const done = await copyToClipboard(shareLink(window.location.href, shareUrl));
+    setCopied(done ? 'share' : 'failed');
+    // A failed message stays a little longer, so it can be read.
+    setTimeout(() => setCopied(null), done ? 2000 : 4000);
   };
+
+  // A screen reader reads this line when it changes.
+  const shareMessage =
+    copied === 'share' ? 'Link copied' : copied === 'failed' ? 'Could not copy the link' : '';
 
   return (
     <header className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
@@ -170,6 +171,16 @@ export function Toolbar() {
             <Share2 className="h-4 w-4" />
           )}
         </Button>
+
+        <span
+          role="status"
+          aria-live="polite"
+          className={`text-xs sm:text-sm ${
+            copied === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'
+          }`}
+        >
+          {shareMessage}
+        </span>
       </div>
     </header>
   );

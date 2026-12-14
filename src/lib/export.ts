@@ -273,9 +273,44 @@ export function svgToPngBlob(svg: string, pixelSize: number): Promise<Blob> {
   });
 }
 
-export function copyToClipboard(text: string): Promise<void> {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text);
+/**
+ * Put text on the clipboard, and say whether it got there.
+ *
+ * Some browsers and plain http pages have no clipboard object, and the call
+ * can fail even when there is one. The old copy command is the fallback.
+ */
+export async function copyToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // A refused clipboard: try the old way.
+    }
   }
-  return Promise.reject(new Error('Clipboard not available'));
+  return copyWithSelection(text);
+}
+
+/** The old way: pick the text in a hidden box and copy the pick. */
+function copyWithSelection(text: string): boolean {
+  if (typeof document === 'undefined' || !document.body) return false;
+
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.top = '-1000px';
+  box.style.opacity = '0';
+  document.body.appendChild(box);
+
+  let done = false;
+  try {
+    box.select();
+    done = document.execCommand('copy');
+  } catch {
+    done = false;
+  }
+
+  document.body.removeChild(box);
+  return done;
 }
