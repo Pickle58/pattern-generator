@@ -54,6 +54,10 @@ export default function Home() {
         return;
       }
 
+      // A key with Ctrl, Cmd or Alt belongs to the browser or the system,
+      // so Ctrl+R can reload the page without randomizing first.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       if (e.key === 'r' || e.key === 'R') randomize();
       if (e.key === ' ') {
         e.preventDefault();
