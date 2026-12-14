@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { AppState, AppAction, PatternId, PatternSnapshot, ParamValues } from '../types/pattern';
 import { HISTORY_LIMIT, recordStep } from '../lib/history';
 import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
-import { randomizeParams } from '../lib/utils';
+import { fixVisibility, randomizeParams } from '../lib/utils';
 import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
 import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
@@ -85,6 +85,8 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
       for (const key of state.locked) {
         if (key in state.params) params[key] = state.params[key];
       }
+      // The locked values can hide the pattern, so check the final result.
+      fixVisibility(params, state.locked);
       return { ...state, ...withStep(state, 'params', action.at), params };
     }
     case 'TOGGLE_LOCK':
