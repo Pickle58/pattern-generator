@@ -2,6 +2,8 @@
 
 A beautiful, interactive tool for creating seamless, tileable SVG patterns. Built with Next.js 14, TypeScript, and Tailwind CSS.
 
+**Live app: [pickle58.github.io/pattern-generator](https://pickle58.github.io/pattern-generator/)**
+
 ## Features
 
 - **5 Pattern Types**: Grid, Dots, Waves, Hexagons, Noise
