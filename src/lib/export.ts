@@ -6,9 +6,10 @@ import {
   normalizeBackground,
 } from './background';
 import { dotPositions } from './patterns/dots';
-import type { DotsParams } from './schemas';
+import type { BricksParams, DotsParams } from './schemas';
 import { hexTile } from './patterns/hexGeometry';
 import { snapSpacing } from './patterns/spacing';
+import { brickRects } from './patterns/bricks';
 import { stripeBands } from './patterns/stripes';
 
 export function optimizeSvg(svg: string): string {
@@ -31,6 +32,8 @@ export function generatePatternBody(
       return generateGridSvg(params, tileSize);
     case 'dots':
       return generateDotsSvg(params, tileSize);
+    case 'bricks':
+      return generateBricksSvg(params, tileSize);
     case 'stripes':
       return generateStripesSvg(params, tileSize);
     case 'waves':
@@ -111,6 +114,16 @@ function generateDotsSvg(params: Record<string, any>, tileSize: number): string 
   return dotPositions(params as DotsParams, tileSize)
     .map(({ cx, cy }) => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"/>`)
     .join('');
+}
+
+function generateBricksSvg(params: Record<string, any>, tileSize: number): string {
+  const { color } = params;
+  const rects = brickRects(params as BricksParams, tileSize).map(
+    ({ x, y, width, height }) =>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${color}"/>`
+  );
+
+  return `<g>${rects.join('')}</g>`;
 }
 
 function generateStripesSvg(params: Record<string, any>, tileSize: number): string {

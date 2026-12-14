@@ -1,6 +1,7 @@
 import { ParamValues, PatternDefinition, TileDimensions } from '../../types/pattern';
 import { renderGrid, gridThumbnail } from './grid';
 import { renderDots, dotsThumbnail } from './dots';
+import { renderBricks, bricksThumbnail } from './bricks';
 import { renderStripes, stripesThumbnail } from './stripes';
 import { renderWaves, wavesThumbnail } from './waves';
 import { renderHexagons, hexagonsTileSize, hexagonsThumbnail } from './hexagons';
@@ -27,6 +28,14 @@ export const patterns: Record<string, PatternDefinition> = {
     thumbnail: svgDataUri(dotsThumbnail),
     params: patternSchemas.dots,
     render: renderDots,
+  },
+  bricks: {
+    id: 'bricks',
+    name: 'Bricks',
+    description: 'Offset rows of rectangles with an optional stagger',
+    thumbnail: svgDataUri(bricksThumbnail),
+    params: patternSchemas.bricks,
+    render: renderBricks,
   },
   stripes: {
     id: 'stripes',
@@ -63,7 +72,15 @@ export const patterns: Record<string, PatternDefinition> = {
   },
 };
 
-export const patternOrder = ['grid', 'dots', 'stripes', 'waves', 'hexagons', 'noise'] as const;
+export const patternOrder = [
+  'grid',
+  'dots',
+  'bricks',
+  'stripes',
+  'waves',
+  'hexagons',
+  'noise',
+] as const;
 
 export function getPattern(id: string): PatternDefinition | undefined {
   return patterns[id];

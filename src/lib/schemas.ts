@@ -36,6 +36,17 @@ export const wavesSchema = z.object({
   strokeWidth: z.number().min(0.5).max(4).default(1.5),
 });
 
+export const bricksSchema = z.object({
+  brickWidth: z.number().min(8).max(128).default(48),
+  brickHeight: z.number().min(8).max(128).default(24),
+  gap: z.number().min(0).max(16).default(3),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .default('#3b82f6'),
+  stagger: z.boolean().default(true),
+});
+
 export const stripesSchema = z.object({
   width: z.number().min(1).max(64).default(12),
   gap: z.number().min(0).max(64).default(12),
@@ -76,6 +87,7 @@ export const noiseSchema = z.object({
 export const patternSchemas = {
   grid: gridSchema,
   dots: dotsSchema,
+  bricks: bricksSchema,
   stripes: stripesSchema,
   waves: wavesSchema,
   hexagons: hexagonsSchema,
@@ -84,6 +96,7 @@ export const patternSchemas = {
 
 export type GridParams = z.infer<typeof gridSchema>;
 export type DotsParams = z.infer<typeof dotsSchema>;
+export type BricksParams = z.infer<typeof bricksSchema>;
 export type StripesParams = z.infer<typeof stripesSchema>;
 export type WavesParams = z.infer<typeof wavesSchema>;
 export type HexagonsParams = z.infer<typeof hexagonsSchema>;
@@ -92,6 +105,7 @@ export type NoiseParams = z.infer<typeof noiseSchema>;
 export type AllParams =
   | GridParams
   | DotsParams
+  | BricksParams
   | StripesParams
   | WavesParams
   | HexagonsParams

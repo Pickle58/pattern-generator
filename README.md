@@ -6,7 +6,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 
 ## Features
 
-- **6 Pattern Types**: Grid, Dots, Stripes, Waves, Hexagons, Noise
+- **7 Pattern Types**: Grid, Dots, Bricks, Stripes, Waves, Hexagons, Noise
 - **Live Preview**: Real-time 3×3 tiled preview with single-tile toggle
 - **Dynamic Controls**: Auto-generated from Zod schemas (sliders, color pickers, toggles, number inputs)
 - **Shareable URLs**: The address bar always holds the current pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale
@@ -30,7 +30,8 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 | ------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Grid**     | Horizontal/vertical lines     | Spacing (snaps so it divides the tile), stroke width, color, show horizontal/vertical                                                                                                                                                                             |
 | **Dots**     | Circular dots in grid         | Radius, spacing (snaps so it divides the tile), offset X/Y, color, stagger. A dot that crosses a tile edge is also drawn on the opposite side, so the repeat has no half dots. Stagger uses an even number of rows, so the rows keep alternating across the seam. |
-| **Stripes**  | Diagonal stripes              | Width, gap, color, direction (upward slant, or downward slant). The stripe period snaps so it divides the tile, so the stripes run on across the seam.                                                                                                      |
+| **Bricks**   | Offset rows of rectangles     | Brick width, brick height, gap, color, stagger. Both pitches snap so they divide the tile. Stagger uses an even number of rows, the same rule as Dots, so the rows keep alternating across the seam.                                                              |
+| **Stripes**  | Diagonal stripes              | Width, gap, color, direction (upward slant, or downward slant). The stripe period snaps so it divides the tile, so the stripes run on across the seam.                                                                                                            |
 | **Waves**    | Layered sine waves            | Amplitude, frequency in whole waves per tile, phase, color, layers, stroke width                                                                                                                                                                                  |
 | **Hexagons** | Regular tessellating hexagons | Size, stroke width, fill/stroke, color, gap. The pattern sets its own repeat (2 columns wide), so Size is exactly what you see. A regular hexagon joins its neighbours at one angle only, so there is no rotation control.                                        |
 | **Noise**    | Procedural noise texture      | Scale, octaves, threshold (0.05 to 1), color1, color2, seed                                                                                                                                                                                                       |
@@ -63,7 +64,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Build
 
@@ -106,6 +107,7 @@ src/
 │   │   ├── index.ts         # Registry
 │   │   ├── grid.tsx
 │   │   ├── dots.tsx
+│   │   ├── bricks.tsx
 │   │   ├── stripes.tsx
 │   │   ├── waves.tsx
 │   │   ├── hexagons.tsx
