@@ -9,6 +9,7 @@ import { dotPositions } from './patterns/dots';
 import type { DotsParams } from './schemas';
 import { hexTile } from './patterns/hexGeometry';
 import { snapSpacing } from './patterns/spacing';
+import { stripeBands } from './patterns/stripes';
 
 export function optimizeSvg(svg: string): string {
   return svg
@@ -30,6 +31,8 @@ export function generatePatternBody(
       return generateGridSvg(params, tileSize);
     case 'dots':
       return generateDotsSvg(params, tileSize);
+    case 'stripes':
+      return generateStripesSvg(params, tileSize);
     case 'waves':
       return generateWavesSvg(params, tileSize);
     case 'hexagons':
@@ -108,6 +111,21 @@ function generateDotsSvg(params: Record<string, any>, tileSize: number): string 
   return dotPositions(params as DotsParams, tileSize)
     .map(({ cx, cy }) => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"/>`)
     .join('');
+}
+
+function generateStripesSvg(params: Record<string, any>, tileSize: number): string {
+  const { width, gap, color, direction } = params;
+  const { period, width: bandWidth, count, start, length } = stripeBands(tileSize, width, gap);
+  const centre = tileSize / 2;
+  const bands: string[] = [];
+
+  for (let i = 0; i < count; i++) {
+    bands.push(
+      `<rect x="${start + i * period}" y="${start}" width="${bandWidth}" height="${length}" fill="${color}"/>`
+    );
+  }
+
+  return `<g clip-path="url(#stripe-clip)"><defs><clipPath id="stripe-clip"><rect width="${tileSize}" height="${tileSize}"/></clipPath></defs><g transform="rotate(${direction ? 45 : -45} ${centre} ${centre})">${bands.join('')}</g></g>`;
 }
 
 function generateWavesSvg(params: Record<string, any>, tileSize: number): string {

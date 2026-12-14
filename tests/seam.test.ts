@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { snapSpacing } from '../src/lib/patterns/spacing';
 import { dotPositions } from '../src/lib/patterns/dots';
 import { hexTile } from '../src/lib/patterns/hexGeometry';
+import { stripeBands } from '../src/lib/patterns/stripes';
 import { generatePatternBody } from '../src/lib/export';
 
 const EPS = 1e-6;
@@ -270,6 +271,115 @@ test('noise keeps the settings that make it repeat', () => {
   const body = generatePatternBody('noise', { ...params, threshold: 0 }, 128);
   assert.ok(!body.includes('Infinity'), 'a zero threshold makes an endless value');
   assert.ok(!body.includes('NaN'), 'a zero threshold makes a bad value');
+});
+
+type Band = { x: number; width: number };
+
+/** The stripe bands as drawn, in the frame rotated about the tile centre. */
+function bandsFromBody(body: string): Band[] {
+  return [...body.matchAll(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)"/g)].map((m) => ({
+    x: Number(m[1]),
+    width: Number(m[3]),
+  }));
+}
+
+/** The repeat the drawn bands follow: where the first band starts and how far apart they are. */
+function bandRule(bands: Band[]): { first: number; period: number; width: number } {
+  return {
+    first: bands[0].x,
+    period: bands.length > 1 ? bands[1].x - bands[0].x : 0,
+    width: bands[0].width,
+  };
+}
+
+/**
+ * Is this page point inside a stripe? The bands are vertical in the rotated
+ * frame, and they repeat for ever, so a point one tile away must give the same
+ * answer as the point itself.
+ */
+function inBand(
+  x: number,
+  y: number,
+  tile: number,
+  angle: number,
+  rule: { first: number; period: number; width: number }
+): boolean {
+  const centre = tile / 2;
+  const rad = (angle * Math.PI) / 180;
+  const xr = centre + (x - centre) * Math.cos(rad) + (y - centre) * Math.sin(rad);
+  if (rule.period <= 0) return true;
+  const offset = (((xr - rule.first) % rule.period) + rule.period) % rule.period;
+  // A point on a band edge can land just under the period, so snap it to zero.
+  const snapped = offset > rule.period - 1e-6 ? 0 : offset;
+  return snapped <= rule.width + 1e-6;
+}
+
+test('stripes join at the seam', () => {
+  for (const tile of [64, 128, 256]) {
+    for (const width of [1, 12, 40]) {
+      for (const gap of [0, 8, 30]) {
+        for (const direction of [true, false]) {
+          const body = generatePatternBody(
+            'stripes',
+            { width, gap, color: '#3b82f6', direction },
+            tile
+          );
+          const bands = bandsFromBody(body);
+          const angle = direction ? 45 : -45;
+          const label = `tile ${tile}, width ${width}, gap ${gap}, direction ${direction}`;
+
+          assert.ok(bands.length > 0, `${label}: stripes must draw something`);
+          assert.match(
+            body,
+            /clip-path="url\(#stripe-clip\)"/,
+            `${label}: the bands must be clipped`
+          );
+
+          // The period must divide the tile's length along the stripe normal.
+          const { period, span, diagonal } = stripeBands(tile, width, gap);
+          const periods = span / period;
+          assert.ok(
+            Math.abs(periods - Math.round(periods)) < 1e-6,
+            `${label}: the period must divide the tile`
+          );
+
+          // The drawn bands must follow that period, and must cover the tile.
+          const rule = bandRule(bands);
+          assert.ok(
+            Math.abs(rule.period - period) < 1e-6,
+            `${label}: the drawn period ${rule.period} is not ${period}`
+          );
+          assert.ok(rule.width <= period + 1e-6, `${label}: a band is wider than the period`);
+          assert.ok(
+            rule.first <= tile / 2 - diagonal / 2 + 1e-6,
+            `${label}: the bands start inside the tile`
+          );
+          const last = bands[bands.length - 1];
+          assert.ok(
+            last.x + last.width >= tile / 2 + diagonal / 2 - 1e-6,
+            `${label}: the bands stop inside the tile`
+          );
+
+          // A point and the same point one tile away must look the same.
+          for (let x = 0; x <= tile; x += tile / 8) {
+            for (let y = 0; y <= tile; y += tile / 8) {
+              const here = inBand(x, y, tile, angle, rule);
+              assert.equal(
+                inBand(x + tile, y, tile, angle, rule),
+                here,
+                `${label}: the seam at x ${x}, y ${y} does not match`
+              );
+              assert.equal(
+                inBand(x, y + tile, tile, angle, rule),
+                here,
+                `${label}: the seam at x ${x}, y ${y} does not match`
+              );
+            }
+          }
+        }
+      }
+    }
+  }
 });
 
 test('waves join at the seam', () => {
