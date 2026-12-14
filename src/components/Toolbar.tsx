@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from './ui/Button';
 import { usePatternContext } from '@/context/PatternContext';
 import {
@@ -10,6 +10,8 @@ import {
   generateCssBackground,
 } from '@/lib/export';
 import { shareLink } from '@/lib/url';
+import { copyFailed, copyMessage } from '@/lib/copyMessage';
+import type { CopyState } from '@/lib/copyMessage';
 import { Check, Copy, Download, Grid, Layout, Moon, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
 
 export function Toolbar() {
@@ -29,7 +31,16 @@ export function Toolbar() {
     state;
 
   const [onLightTab, setOnLightTab] = useState<'svg' | 'css'>('svg');
-  const [copied, setCopied] = useState<'css' | 'share' | 'failed' | null>(null);
+  const [copied, setCopied] = useState<CopyState | null>(null);
+  const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Show what a copy did, and clear the line after a moment. */
+  const showCopyResult = (result: CopyState) => {
+    if (messageTimer.current) clearTimeout(messageTimer.current);
+    setCopied(result);
+    // A failed message stays a little longer, so it can be read.
+    messageTimer.current = setTimeout(() => setCopied(null), copyFailed(result) ? 4000 : 2000);
+  };
 
   const buildSvg = () => buildOptimizedSvg(currentPattern, params, tileSize, backgroundColor);
 
@@ -38,22 +49,19 @@ export function Toolbar() {
     if (onLightTab === 'svg') {
       downloadFile(svg, `pattern-${currentPattern}.svg`, 'image/svg+xml');
     } else {
-      await copyToClipboard(generateCssBackground(svg, backgroundColor));
-      setCopied('css');
-      setTimeout(() => setCopied(null), 2000);
+      const done = await copyToClipboard(generateCssBackground(svg, backgroundColor));
+      showCopyResult(done ? 'css' : 'css-failed');
     }
   };
 
   const handleShare = async () => {
     const done = await copyToClipboard(shareLink(window.location.href, shareUrl));
-    setCopied(done ? 'share' : 'failed');
-    // A failed message stays a little longer, so it can be read.
-    setTimeout(() => setCopied(null), done ? 2000 : 4000);
+    showCopyResult(done ? 'share' : 'share-failed');
   };
 
   // A screen reader reads this line when it changes.
-  const shareMessage =
-    copied === 'share' ? 'Link copied' : copied === 'failed' ? 'Could not copy the link' : '';
+  const statusMessage = copied ? copyMessage(copied) : '';
+  const statusFailed = copied ? copyFailed(copied) : false;
 
   return (
     <header className="flex flex-col gap-3 border-b border-gray-200 p-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
@@ -176,10 +184,10 @@ export function Toolbar() {
           role="status"
           aria-live="polite"
           className={`text-xs sm:text-sm ${
-            copied === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'
+            statusFailed ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'
           }`}
         >
-          {shareMessage}
+          {statusMessage}
         </span>
       </div>
     </header>
