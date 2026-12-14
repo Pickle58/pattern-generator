@@ -9,11 +9,21 @@ import {
   downloadFile,
   generateCssBackground,
 } from '@/lib/export';
-import { Grid, Layout, Moon, Share2, Sun, Download, Copy, Check } from 'lucide-react';
+import { Check, Copy, Download, Grid, Layout, Moon, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
 
 export function Toolbar() {
-  const { state, toggleTiled, toggleDarkMode, toggleGallery, toggleExport, shareUrl } =
-    usePatternContext();
+  const {
+    state,
+    toggleTiled,
+    toggleDarkMode,
+    toggleGallery,
+    toggleExport,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    shareUrl,
+  } = usePatternContext();
   const { currentPattern, params, tileSize, backgroundColor, showTiled, darkMode, galleryOpen } =
     state;
 
@@ -81,6 +91,28 @@ export function Toolbar() {
         >
           <Layout className="h-4 w-4" />
           <span className="hidden sm:inline">Gallery</span>
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={undo}
+          disabled={!canUndo}
+          aria-label="Undo"
+          title="Undo (Ctrl+Z)"
+        >
+          <Undo2 className="h-4 w-4" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={redo}
+          disabled={!canRedo}
+          aria-label="Redo"
+          title="Redo (Ctrl+Shift+Z)"
+        >
+          <Redo2 className="h-4 w-4" />
         </Button>
 
         <div className="mx-1 hidden h-6 w-px bg-gray-200 dark:bg-gray-700 sm:block" />

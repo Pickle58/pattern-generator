@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { AppState, AppAction, PatternId, ParamValues } from '../types/pattern';
+import { AppState, AppAction, PatternId, PatternSnapshot, ParamValues } from '../types/pattern';
+import { HISTORY_LIMIT, recordStep } from '../lib/history';
 import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
 import { randomizeParams } from '../lib/utils';
 import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
@@ -7,26 +8,69 @@ import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
 import { DEFAULT_TILE_SIZE } from '../lib/tileSize';
 
+function snapshot(state: AppState): PatternSnapshot {
+  return {
+    currentPattern: state.currentPattern,
+    params: state.params,
+    tileSize: state.tileSize,
+    backgroundColor: state.backgroundColor,
+  };
+}
+
+/** The history fields for one edit, so an undo can bring the settings back. */
+function withStep(state: AppState, key: string, at: number) {
+  const step = recordStep(state.history, state.future, snapshot(state), key, at, state.lastEdit);
+  return { history: step.past, future: step.future, lastEdit: step.last };
+}
+
 export function patternReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_PATTERN':
       return {
         ...state,
+        ...withStep(state, 'pattern', action.at),
         currentPattern: action.payload,
         params: getDefaultParams(action.payload),
       };
     case 'SET_PARAM':
       return {
         ...state,
+        ...withStep(state, `param:${action.payload.key}`, action.at),
         params: { ...state.params, [action.payload.key]: action.payload.value },
       };
     case 'SET_PARAMS':
-      return { ...state, params: action.payload };
+      return { ...state, ...withStep(state, 'params', action.at), params: action.payload };
     case 'SET_TILE_SIZE':
-      return { ...state, tileSize: action.payload };
+      return { ...state, ...withStep(state, 'tile', action.at), tileSize: action.payload };
     case 'SET_BACKGROUND':
       // Kept as typed: the picker needs partial text. Drawing normalizes it.
-      return { ...state, backgroundColor: action.payload };
+      return {
+        ...state,
+        ...withStep(state, 'background', action.at),
+        backgroundColor: action.payload,
+      };
+    case 'UNDO': {
+      const previous = state.history[state.history.length - 1];
+      if (!previous) return state;
+      return {
+        ...state,
+        ...previous,
+        history: state.history.slice(0, -1),
+        future: [snapshot(state), ...state.future].slice(0, HISTORY_LIMIT),
+        lastEdit: null,
+      };
+    }
+    case 'REDO': {
+      const next = state.future[0];
+      if (!next) return state;
+      return {
+        ...state,
+        ...next,
+        history: [...state.history, snapshot(state)].slice(-HISTORY_LIMIT),
+        future: state.future.slice(1),
+        lastEdit: null,
+      };
+    }
     case 'TOGGLE_TILED':
       return { ...state, showTiled: !state.showTiled };
     case 'TOGGLE_DARK_MODE':
@@ -38,10 +82,15 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
     case 'RANDOMIZE_PARAMS':
       return {
         ...state,
+        ...withStep(state, 'params', action.at),
         params: randomizeParams(state.currentPattern) as ParamValues,
       };
     case 'RESET_PARAMS':
-      return { ...state, params: getDefaultParams(state.currentPattern) };
+      return {
+        ...state,
+        ...withStep(state, 'params', action.at),
+        params: getDefaultParams(state.currentPattern),
+      };
     case 'LOAD_FROM_URL':
       return {
         ...state,
@@ -62,14 +111,15 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
         next.params = sanitizeParams(patternId, params);
       }
       // The effects below run once the real settings are in place.
-      return { ...next, hydrated: true };
+      // A fresh page starts with an empty history.
+      return { ...next, hydrated: true, history: [], future: [], lastEdit: null };
     }
     default:
       return state;
   }
 }
 
-const initialState: AppState = {
+export const initialState: AppState = {
   hydrated: false,
   currentPattern: 'grid',
   params: getDefaultParams('grid'),
@@ -79,6 +129,9 @@ const initialState: AppState = {
   darkMode: false,
   galleryOpen: false,
   exportOpen: false,
+  history: [],
+  future: [],
+  lastEdit: null,
 };
 
 export function usePatternState() {
@@ -120,27 +173,30 @@ export function usePatternState() {
     return () => window.clearTimeout(id);
   }, [state.currentPattern, state.params, state.backgroundColor, state.tileSize]);
 
+  // `at` groups a fast drag into one undo step.
   const setPattern = useCallback((patternId: PatternId) => {
-    dispatch({ type: 'SET_PATTERN', payload: patternId });
+    dispatch({ type: 'SET_PATTERN', payload: patternId, at: Date.now() });
   }, []);
   const setParam = useCallback((key: string, value: string | number | boolean) => {
-    dispatch({ type: 'SET_PARAM', payload: { key, value } });
+    dispatch({ type: 'SET_PARAM', payload: { key, value }, at: Date.now() });
   }, []);
   const setParams = useCallback((params: ParamValues) => {
-    dispatch({ type: 'SET_PARAMS', payload: params });
+    dispatch({ type: 'SET_PARAMS', payload: params, at: Date.now() });
   }, []);
   const setTileSize = useCallback((size: number) => {
-    dispatch({ type: 'SET_TILE_SIZE', payload: size });
+    dispatch({ type: 'SET_TILE_SIZE', payload: size, at: Date.now() });
   }, []);
   const setBackground = useCallback((color: string) => {
-    dispatch({ type: 'SET_BACKGROUND', payload: color });
+    dispatch({ type: 'SET_BACKGROUND', payload: color, at: Date.now() });
   }, []);
+  const undo = useCallback(() => dispatch({ type: 'UNDO' }), []);
+  const redo = useCallback(() => dispatch({ type: 'REDO' }), []);
   const toggleTiled = useCallback(() => dispatch({ type: 'TOGGLE_TILED' }), []);
   const toggleDarkMode = useCallback(() => dispatch({ type: 'TOGGLE_DARK_MODE' }), []);
   const toggleGallery = useCallback(() => dispatch({ type: 'TOGGLE_GALLERY' }), []);
   const toggleExport = useCallback(() => dispatch({ type: 'TOGGLE_EXPORT' }), []);
-  const randomize = useCallback(() => dispatch({ type: 'RANDOMIZE_PARAMS' }), []);
-  const resetParams = useCallback(() => dispatch({ type: 'RESET_PARAMS' }), []);
+  const randomize = useCallback(() => dispatch({ type: 'RANDOMIZE_PARAMS', at: Date.now() }), []);
+  const resetParams = useCallback(() => dispatch({ type: 'RESET_PARAMS', at: Date.now() }), []);
 
   const shareUrl = useMemo(
     () => shareSearch(state.currentPattern, state.params, state.backgroundColor, state.tileSize),
@@ -160,6 +216,10 @@ export function usePatternState() {
     toggleExport,
     randomize,
     resetParams,
+    undo,
+    redo,
+    canUndo: state.history.length > 0,
+    canRedo: state.future.length > 0,
     shareUrl,
   };
 }
