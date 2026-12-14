@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Toolbar } from '@/components/Toolbar';
 import { PatternSelector } from '@/components/PatternSelector';
 import { ControlsPanel } from '@/components/ControlsPanel';
@@ -12,22 +12,22 @@ import { saveSettings } from '@/lib/storage';
 
 export default function Home() {
   const { state, toggleGallery, toggleExport, toggleTiled, randomize } = usePatternContext();
-  const { darkMode, galleryOpen, exportOpen, tileSize, showTiled, backgroundColor } = state;
+  const { hydrated, darkMode, galleryOpen, exportOpen, tileSize, showTiled, backgroundColor } =
+    state;
 
+  // The inline script in layout.tsx sets the class from the saved setting
+  // before the first paint. Until the saved state is read, this effect would
+  // only remove that class, so it waits for `hydrated`.
   useEffect(() => {
+    if (!hydrated) return;
     document.documentElement.classList.toggle('dark', darkMode);
-  }, [darkMode]);
+  }, [hydrated, darkMode]);
 
-  // This effect runs before the saved settings are read.
-  // Saving then would overwrite them with the defaults.
-  const settingsLoaded = useRef(false);
+  // Saving before the saved settings are read would overwrite them with the defaults.
   useEffect(() => {
-    if (!settingsLoaded.current) {
-      settingsLoaded.current = true;
-      return;
-    }
+    if (!hydrated) return;
     saveSettings({ darkMode, tileSize, showTiled, backgroundColor });
-  }, [darkMode, tileSize, showTiled, backgroundColor]);
+  }, [hydrated, darkMode, tileSize, showTiled, backgroundColor]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -2,10 +2,9 @@ import { GalleryItem } from '../types/pattern';
 import { TRANSPARENT_BACKGROUND } from './background';
 import { DEFAULT_TILE_SIZE } from './tileSize';
 import { generatePatternSvg, svgToDataUri } from './export';
+import { GALLERY_KEY, SETTINGS_KEY } from './storageKeys';
 
-const GALLERY_KEY = 'pattern-generator-gallery';
 export const MAX_GALLERY_ITEMS = 20;
-const SETTINGS_KEY = 'pattern-generator-settings';
 
 export interface Settings {
   darkMode: boolean;

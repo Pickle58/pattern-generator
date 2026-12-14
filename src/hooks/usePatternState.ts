@@ -61,7 +61,8 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
         // Share links are untrusted: every field is checked by its schema.
         next.params = sanitizeParams(patternId, params);
       }
-      return next;
+      // The effects below run once the real settings are in place.
+      return { ...next, hydrated: true };
     }
     default:
       return state;
@@ -69,6 +70,7 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
 }
 
 const initialState: AppState = {
+  hydrated: false,
   currentPattern: 'grid',
   params: getDefaultParams('grid'),
   tileSize: DEFAULT_TILE_SIZE,
