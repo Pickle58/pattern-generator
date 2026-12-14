@@ -83,6 +83,8 @@ npm run start
 ## Project Structure
 
 ```
+public/
+└── preview.png          # Preview image for share links
 src/
 ├── app/
 │   ├── layout.tsx       # Root layout with metadata
