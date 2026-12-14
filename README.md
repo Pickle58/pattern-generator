@@ -6,7 +6,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 
 ## Features
 
-- **8 Pattern Types**: Grid, Dots, Bricks, Stripes, Waves, Truchet, Hexagons, Noise
+- **9 Pattern Types**: Grid, Dots, Bricks, Stripes, Waves, Truchet, Confetti, Hexagons, Noise
 - **Live Preview**: Real-time 3×3 tiled preview with single-tile toggle
 - **Dynamic Controls**: Auto-generated from Zod schemas (sliders, color pickers, toggles, number inputs)
 - **Shareable URLs**: The address bar always holds the current pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale
@@ -34,6 +34,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 | **Stripes**  | Diagonal stripes              | Width, gap, color, direction (upward slant, or downward slant). The stripe period snaps so it divides the tile, so the stripes run on across the seam.                                                                                                                                   |
 | **Waves**    | Layered sine waves            | Amplitude, frequency in whole waves per tile, phase, color, layers, stroke width                                                                                                                                                                                                         |
 | **Truchet**  | Quarter circles in a grid     | Cell size (snaps so it divides the tile), stroke width, color, seed. Each cell holds two quarter circles that end on the cell edge midpoints, so the neighbours join whichever way a cell falls. The seed picks the arrangement, so the picture is fixed and the tile is a plain repeat. |
+| **Confetti** | Scattered dots                | Count, radius, color, seed. A small seeded random function gives every dot its place, so the tile is the same on every visit. A dot that reaches an edge is also drawn on the edge opposite, and a dot near a corner is drawn in the corner opposite, so the repeat has no cut dots. |
 | **Hexagons** | Regular tessellating hexagons | Size, stroke width, fill/stroke, color, gap. The pattern sets its own repeat (2 columns wide), so Size is exactly what you see. A regular hexagon joins its neighbours at one angle only, so there is no rotation control.                                                               |
 | **Noise**    | Procedural noise texture      | Scale, octaves, threshold (0.05 to 1), color1, color2, seed                                                                                                                                                                                                                              |
 
@@ -65,7 +66,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a share link keeps the background colour and the tile size, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Build
 
@@ -112,6 +113,7 @@ src/
 │   │   ├── stripes.tsx
 │   │   ├── waves.tsx
 │   │   ├── truchet.tsx
+│   │   ├── confetti.tsx
 │   │   ├── hexagons.tsx
 │   │   ├── noise.tsx
 │   │   ├── spacing.ts       # Slider value to drawn spacing
@@ -119,6 +121,7 @@ src/
 │   ├── schemas.ts           # Zod validation schemas
 │   ├── background.ts        # Background colour helpers
 │   ├── export.ts            # SVG/CSS export utilities
+│   ├── random.ts            # Seeded random function
 │   ├── storage.ts           # localStorage helpers
 │   ├── url.ts               # URL encoding/decoding
 │   └── utils.ts             # Shared utilities

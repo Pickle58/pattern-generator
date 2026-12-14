@@ -6,11 +6,12 @@ import {
   normalizeBackground,
 } from './background';
 import { dotPositions } from './patterns/dots';
-import type { BricksParams, DotsParams, TruchetParams } from './schemas';
+import type { BricksParams, ConfettiParams, DotsParams, TruchetParams } from './schemas';
 import { hexTile } from './patterns/hexGeometry';
 import { snapSpacing } from './patterns/spacing';
 import { brickRects } from './patterns/bricks';
 import { truchetPath } from './patterns/truchet';
+import { confettiDots } from './patterns/confetti';
 import { stripeBands } from './patterns/stripes';
 
 export function optimizeSvg(svg: string): string {
@@ -39,6 +40,8 @@ export function generatePatternBody(
       return generateStripesSvg(params, tileSize);
     case 'truchet':
       return generateTruchetSvg(params, tileSize);
+    case 'confetti':
+      return generateConfettiSvg(params, tileSize);
     case 'waves':
       return generateWavesSvg(params, tileSize);
     case 'hexagons':
@@ -117,6 +120,15 @@ function generateDotsSvg(params: Record<string, any>, tileSize: number): string 
   return dotPositions(params as DotsParams, tileSize)
     .map(({ cx, cy }) => `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"/>`)
     .join('');
+}
+
+function generateConfettiSvg(params: Record<string, any>, tileSize: number): string {
+  const { color } = params;
+  const dots = confettiDots(params as ConfettiParams, tileSize).map(
+    ({ x, y, r }) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
+  );
+
+  return `<g>${dots.join('')}</g>`;
 }
 
 function generateTruchetSvg(params: Record<string, any>, tileSize: number): string {
