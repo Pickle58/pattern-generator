@@ -3,7 +3,8 @@ import { AppState, AppAction, PatternId, PatternSnapshot, ParamValues } from '..
 import { HISTORY_LIMIT, recordStep } from '../lib/history';
 import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
 import { fixVisibility, randomizeParams } from '../lib/utils';
-import { parseShareUrl, shareSearch, updateUrl } from '../lib/url';
+import { shareSearch, updateUrl } from '../lib/url';
+import { hydratePayload } from '../lib/hydrate';
 import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
 import { DEFAULT_TILE_SIZE } from '../lib/tileSize';
@@ -155,21 +156,7 @@ export function usePatternState() {
   useEffect(() => {
     if (hydrated.current) return;
     hydrated.current = true;
-    const settings = getSettings();
-    const { patternId, params, background, tileSize } = parseShareUrl(
-      new URLSearchParams(window.location.search)
-    );
-    dispatch({
-      type: 'HYDRATE',
-      payload: {
-        ...settings,
-        // A short link may hold no settings at all, so the name alone counts.
-        ...(patternId ? { patternId, params } : {}),
-        // A link wins over the saved setting. An old link has no size.
-        ...(background ? { backgroundColor: background } : {}),
-        ...(tileSize ? { tileSize } : {}),
-      },
-    });
+    dispatch({ type: 'HYDRATE', payload: hydratePayload(window.location.search, getSettings()) });
   }, []);
 
   // Keep the address bar in step, so a reload keeps the pattern.
