@@ -9,7 +9,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 - **9 Pattern Types**: Grid, Dots, Bricks, Stripes, Waves, Truchet, Confetti, Hexagons, Noise
 - **Live Preview**: Real-time 3×3 tiled preview with single-tile toggle
 - **Dynamic Controls**: Auto-generated from Zod schemas (sliders, color pickers, toggles, number inputs)
-- **Shareable URLs**: Every pattern has its own page at `/pattern/<id>/`, with its own title, description and card picture, so a share link shows that pattern in a chat app. The Share button opens the phone's share sheet when the browser has one, with the page title and the pattern page link in its text. When there is no share sheet, or it fails, it copies the link. On a desktop, the QR button shows a code for the current pattern page, so a phone can open the same link. The address bar holds the pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale. An old link that holds `type` in the query moves to the pattern page on load
+- **Shareable URLs**: Every pattern has its own page at `/pattern/<id>/`, with its own title, description and card picture, so a share link shows that pattern in a chat app. The Share button opens the phone's share sheet when the browser has one, with the page title and the pattern page link in its text. When the browser can share files, it also sends a card picture made from the current colour, tile size and background, so the picture matches the link. When there is no share sheet, or it fails, it copies the link. On a desktop, the QR button shows a code for the current pattern page, so a phone can open the same link. The address bar holds the pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale. An old link that holds `type` in the query moves to the pattern page on load. The link preview on a static host still uses the fixed pattern card, because GitHub Pages cannot make new share tags for each set of link settings
 - **Background colour**: Transparent by default. Pick a colour to get a finished image, and it goes into the preview, the SVG, the CSS (as a `background-color` line) and the PNG
 - **Saved with the pattern**: A gallery item keeps its background colour and its tile size, so restoring it brings both back. Items saved before these fields existed restore as transparent, and keep the current tile size
 - **Export Options**:
@@ -74,7 +74,7 @@ The tests check the seam rules: grid spacing divides the tile, the dots have no 
 npm run build:preview
 ```
 
-Redraws `public/preview.png`, the default picture a chat app shows for a share link, `public/preview-<id>.png`, one picture for each pattern, and `public/apple-touch-icon.png`, the 180x180 home-screen icon on an iPhone. The script is `scripts/build-preview-image.ts`. It draws the patterns with the app's own SVG code, adds the app mark and the headline, at 1200x630. Each pattern card uses a fixed sample setting for that pattern. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. The icon links come from the site address, so they stay on the site path. A change needs a run, and the new files go in the same commit.
+Redraws `public/preview.png`, the default picture a chat app shows for a share link, `public/preview-<id>.png`, one picture for each pattern, and `public/apple-touch-icon.png`, the 180x180 home-screen icon on an iPhone. The script is `scripts/build-preview-image.ts`. It draws the patterns with the app's own SVG code, adds the app mark and the headline, at 1200x630. The drawing code is `src/lib/cardPicture.ts`, which the Share button also uses to draw a card from the current colour, tile size and background. Each static pattern card uses a fixed sample setting for that pattern. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. The icon links come from the site address, so they stay on the site path. A change needs a run, and the new files go in the same commit.
 
 ### Live Page Check
 
@@ -155,6 +155,8 @@ src/
 │   ├── storage.ts           # localStorage helpers
 │   ├── url.ts               # URL encoding/decoding
 │   ├── shareAction.ts       # Share sheet call with copy fallback
+│   ├── shareCardFile.ts     # Card picture file for the current settings
+│   ├── cardPicture.ts       # Card picture drawing for the app and build script
 │   ├── patternPages.ts      # Pattern page paths, titles and descriptions
 │   └── utils.ts             # Shared utilities
 └── types/
