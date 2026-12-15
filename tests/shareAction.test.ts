@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { sharePattern, shareText } from '../src/lib/shareAction';
 import type { ShareData, ShareSheet } from '../src/lib/shareAction';
@@ -84,6 +86,22 @@ test('a failed share sheet falls back to a copy', async () => {
 
   assert.equal(result, 'share');
   assert.equal(copied, link);
+});
+
+test('the toolbar opens a QR view with the pattern page link', () => {
+  const toolbar = readFileSync(
+    path.join(process.cwd(), 'src', 'components', 'Toolbar.tsx'),
+    'utf8'
+  );
+  const modal = readFileSync(
+    path.join(process.cwd(), 'src', 'components', 'QrModal.tsx'),
+    'utf8'
+  );
+
+  assert.match(toolbar, /QrModal/);
+  assert.match(toolbar, /shareLink\(window\.location\.href, currentPattern, shareUrl\)/);
+  assert.match(modal, /QRCodeSVG/);
+  assert.match(modal, /value=\{link\}/);
 });
 
 test('a failed share and a failed copy reports that it did not copy', async () => {
