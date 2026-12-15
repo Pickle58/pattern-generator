@@ -10,6 +10,8 @@ import {
   generateCssBackground,
 } from '@/lib/export';
 import { shareLink } from '@/lib/url';
+import { patternTitle } from '@/lib/patternPages';
+import { browserShareSheet, sharePattern } from '@/lib/shareAction';
 import { copyFailed, copyMessage } from '@/lib/copyMessage';
 import type { CopyState } from '@/lib/copyMessage';
 import { Check, Copy, Download, Grid, Layout, Moon, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
@@ -55,10 +57,14 @@ export function Toolbar() {
   };
 
   const handleShare = async () => {
-    const done = await copyToClipboard(
-      shareLink(window.location.href, currentPattern, shareUrl)
-    );
-    showCopyResult(done ? 'share' : 'share-failed');
+    const link = shareLink(window.location.href, currentPattern, shareUrl);
+    const result = await sharePattern(patternTitle(currentPattern), link, {
+      share: browserShareSheet(),
+      copy: copyToClipboard,
+    });
+    // A user who closes the share sheet gets no message and no copy.
+    if (result === 'cancelled') return;
+    showCopyResult(result);
   };
 
   // A screen reader reads this line when it changes.
@@ -174,8 +180,8 @@ export function Toolbar() {
           Export
         </Button>
 
-        <Button variant="ghost" size="sm" onClick={handleShare} aria-label="Copy share link">
-          {copied === 'share' ? (
+        <Button variant="ghost" size="sm" onClick={handleShare} aria-label="Share pattern">
+          {copied === 'shared' || copied === 'share' ? (
             <Check className="h-4 w-4 text-green-500" />
           ) : (
             <Share2 className="h-4 w-4" />
