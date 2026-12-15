@@ -100,6 +100,7 @@ export type AppAction =
         showTiled?: boolean;
         darkMode?: boolean;
         patternId?: PatternId;
-        params?: ParamValues;
+        // A short link may hold the pattern name and no settings at all.
+        params?: ParamValues | null;
       };
     };
