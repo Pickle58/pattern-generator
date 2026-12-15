@@ -15,8 +15,10 @@ test('a copy with no clipboard and no page reports that it did not copy', async 
 test('a good copy says which text it copied', () => {
   assert.equal(copyMessage('css'), 'CSS copied');
   assert.equal(copyMessage('share'), 'Link copied');
+  assert.equal(copyMessage('shared'), 'Shared');
   assert.equal(copyFailed('css'), false);
   assert.equal(copyFailed('share'), false);
+  assert.equal(copyFailed('shared'), false);
 });
 
 test('a failed copy never says it copied', () => {

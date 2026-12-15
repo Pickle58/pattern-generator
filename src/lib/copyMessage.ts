@@ -1,9 +1,10 @@
-/** What a copy button did, for the line that tells the user. */
-export type CopyState = 'css' | 'css-failed' | 'share' | 'share-failed';
+/** What a Share or Copy button did, for the line that tells the user. */
+export type CopyState = 'css' | 'css-failed' | 'shared' | 'share' | 'share-failed';
 
 const MESSAGES: Record<CopyState, string> = {
   css: 'CSS copied',
   'css-failed': 'Could not copy the CSS',
+  shared: 'Shared',
   share: 'Link copied',
   'share-failed': 'Could not copy the link',
 };
