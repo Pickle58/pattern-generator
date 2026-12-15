@@ -13,6 +13,13 @@ import {
   SITE_TWITTER_PICTURE_ALT,
   SITE_URL,
 } from './siteText';
+import {
+  APPLE_ICON_SIZE,
+  APPLE_ICON_TYPE,
+  FAVICON_TYPE,
+  appleIconUrl,
+  faviconUrl,
+} from './siteIcons';
 
 // The words live in siteText, so the card picture can use them too.
 export {
@@ -28,14 +35,19 @@ export {
 // a chat app cache. Raise nothing by hand: replace the picture and rebuild.
 const picture = previewImageUrl(SITE_URL);
 
+// The icons sit on the site path, as the picture does. A root path gives a 404
+// on GitHub Pages, because the app lives under /pattern-generator/.
+const favicon = faviconUrl(SITE_URL);
+const appleIcon = appleIconUrl(SITE_URL);
+
 /** The tags of the page, including the card a share link shows. */
 export const pageMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
+    icon: [{ url: favicon, type: FAVICON_TYPE }],
+    apple: [{ url: appleIcon, sizes: `${APPLE_ICON_SIZE}x${APPLE_ICON_SIZE}`, type: APPLE_ICON_TYPE }],
   },
   openGraph: {
     type: 'website',
