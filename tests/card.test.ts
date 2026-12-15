@@ -12,7 +12,12 @@ import {
   previewImageVersion,
   readPngSize,
 } from '../src/lib/shareCard';
-import { SITE_TWITTER_PICTURE_ALT, SITE_URL, pageMetadata } from '../src/lib/metadata';
+import {
+  SITE_DESCRIPTION,
+  SITE_TWITTER_PICTURE_ALT,
+  SITE_URL,
+  pageMetadata,
+} from '../src/lib/metadata';
 
 test('the card picture is a 1200x630 PNG', () => {
   const size = readPngSize();
@@ -74,6 +79,15 @@ test('the card tags say the picture type, the page language and a Twitter descri
     share.alt,
     'the Twitter description must be its own words'
   );
+});
+
+test('the description is short enough for a small card', () => {
+  const tags = pageMetadata as any;
+
+  assert.ok(SITE_DESCRIPTION.length <= 60, `the description is ${SITE_DESCRIPTION.length} characters`);
+  assert.equal(tags.description, SITE_DESCRIPTION);
+  assert.equal(tags.openGraph.description, SITE_DESCRIPTION);
+  assert.equal(tags.twitter.description, SITE_DESCRIPTION);
 });
 
 test('layout.tsx sends the tags the card test reads', () => {
