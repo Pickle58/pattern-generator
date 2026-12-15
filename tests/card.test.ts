@@ -18,6 +18,7 @@ import {
   SITE_URL,
   pageMetadata,
 } from '../src/lib/metadata';
+import { APPLE_ICON_SIZE, appleIconUrl, faviconUrl } from '../src/lib/siteIcons';
 
 test('the card picture is a 1200x630 PNG', () => {
   const size = readPngSize();
@@ -98,6 +99,32 @@ test('the card picture takes its words from the page description', () => {
     !source.includes('Make a pattern and export SVG'),
     'the picture script must not keep words of its own'
   );
+});
+
+test('the icon links carry the site path, not the root', () => {
+  const icons = (pageMetadata as any).icons;
+
+  assert.equal(icons.icon[0].url, faviconUrl(SITE_URL));
+  assert.equal(icons.icon[0].url, `${SITE_URL}favicon.svg`);
+  assert.equal(icons.icon[0].url, new URL('favicon.svg', SITE_URL).href);
+  assert.equal(icons.apple[0].url, appleIconUrl(SITE_URL));
+  assert.equal(icons.apple[0].url, `${SITE_URL}apple-touch-icon.png`);
+  assert.equal(icons.apple[0].sizes, '180x180');
+  assert.equal(icons.apple[0].type, 'image/png');
+});
+
+test('the home-screen icon is a 180x180 PNG', () => {
+  const file = path.join(process.cwd(), 'public', 'apple-touch-icon.png');
+
+  assert.equal(APPLE_ICON_SIZE, 180);
+  assert.deepEqual(readPngSize(file), { width: APPLE_ICON_SIZE, height: APPLE_ICON_SIZE });
+});
+
+test('the card picture script draws the app mark and the home-screen icon', () => {
+  const source = readFileSync(path.join(process.cwd(), 'scripts', 'build-preview-image.ts'), 'utf8');
+
+  assert.match(source, /appMark\(/, 'the card script must draw the app mark');
+  assert.match(source, /apple-touch-icon\.png/, 'the card script must write the home-screen icon');
 });
 
 test('layout.tsx sends the tags the card test reads', () => {

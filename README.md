@@ -66,7 +66,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a wrong page leads to the tool and keeps the settings of a share link, that a copy the browser refuses says it did not copy, that a failed copy never says it copied, that the share card picture is a 1200x630 PNG, that its address carries a mark of the picture so a new card gets a new address, and that the page names it in both sets of share tags, with the picture type, the page language and a Twitter image description of its own. They check that a share link keeps the page path, the background colour and the tile size, leaves out the settings that match the defaults, still opens an old link that holds every setting, opens a link with only a pattern name at that pattern's defaults, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a wrong page leads to the tool and keeps the settings of a share link, that a copy the browser refuses says it did not copy, that a failed copy never says it copied, that the share card picture is a 1200x630 PNG, that its address carries a mark of the picture so a new card gets a new address, that the page names it in both sets of share tags, with the picture type, the page language and a Twitter image description of its own, that the icon links carry the site path, and that the home-screen icon is a 180x180 PNG. They check that a share link keeps the page path, the background colour and the tile size, leaves out the settings that match the defaults, still opens an old link that holds every setting, opens a link with only a pattern name at that pattern's defaults, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Preview Card Image
 
@@ -74,7 +74,7 @@ The tests check the seam rules: grid spacing divides the tile, the dots have no 
 npm run build:preview
 ```
 
-Redraws `public/preview.png`, the picture a chat app shows for a share link. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, then adds the headline, at 1200x630. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. A change to the picture needs a run, and the new file goes in the same commit.
+Redraws `public/preview.png`, the picture a chat app shows for a share link, and `public/apple-touch-icon.png`, the 180x180 home-screen icon on an iPhone. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, adds the app mark and the headline, at 1200x630. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. The icon links come from the site address, so they stay on the site path. A change needs a run, and the new files go in the same commit.
 
 ### Build
 
@@ -92,9 +92,11 @@ npm run start
 
 ```
 public/
+├── apple-touch-icon.png # Home-screen icon for iPhone
+├── favicon.svg          # Browser tab icon
 └── preview.png          # Preview image for share links
 scripts/
-└── build-preview-image.ts  # Draws public/preview.png
+└── build-preview-image.ts  # Draws public/preview.png and public/apple-touch-icon.png
 src/
 ├── app/
 │   ├── layout.tsx       # Root layout with metadata
