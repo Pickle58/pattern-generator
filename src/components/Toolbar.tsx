@@ -55,7 +55,9 @@ export function Toolbar() {
   };
 
   const handleShare = async () => {
-    const done = await copyToClipboard(shareLink(window.location.href, shareUrl));
+    const done = await copyToClipboard(
+      shareLink(window.location.href, currentPattern, shareUrl)
+    );
     showCopyResult(done ? 'share' : 'share-failed');
   };
 

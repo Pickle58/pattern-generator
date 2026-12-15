@@ -1,4 +1,6 @@
 import { PatternId, ParamValues } from '../types/pattern';
+import { basePath } from './basePath';
+import { patternPath } from './patternPages';
 import {
   TRANSPARENT_BACKGROUND,
   isTransparent,
@@ -49,7 +51,10 @@ export function changedParams(patternId: PatternId, params: ParamValues): ParamV
   return changed;
 }
 
-/** The query string that holds a pattern, its params, its background and its tile size. */
+/**
+ * The query string that holds the settings of a pattern, for its pattern page.
+ * The pattern name lives in the page path, so it stays out of the query.
+ */
 export function shareSearch(
   patternId: PatternId,
   params: ParamValues,
@@ -57,7 +62,6 @@ export function shareSearch(
   tileSize: number = DEFAULT_TILE_SIZE
 ): string {
   const search = new URLSearchParams();
-  search.set('type', patternId);
 
   // Only the settings that change, so the link stays short.
   const changed = changedParams(patternId, params);
@@ -68,16 +72,47 @@ export function shareSearch(
 
   // Transparent is the same as no colour, so the link stays short.
   if (!isTransparent(background)) search.set('bg', normalizeBackground(background));
-  return `?${search.toString()}`;
+  const query = search.toString();
+  return query ? `?${query}` : '';
+}
+
+/** The share settings in an address, with no pattern name or other fields. */
+export function keptShareSearch(search: string): string {
+  const params = new URLSearchParams(search);
+  const kept = new URLSearchParams();
+
+  for (const key of ['p', 't', 'bg']) {
+    const value = params.get(key);
+    if (value !== null) kept.set(key, value);
+  }
+
+  const query = kept.toString();
+  return query ? `?${query}` : '';
+}
+
+/** The page address of a pattern, with its settings in the query. */
+export function patternAddress(
+  patternId: PatternId,
+  params: ParamValues,
+  background: string = TRANSPARENT_BACKGROUND,
+  tileSize: number = DEFAULT_TILE_SIZE,
+  path: string = basePath
+): string {
+  return `${patternPath(patternId, path)}${shareSearch(patternId, params, background, tileSize)}`;
 }
 
 /**
- * The link to copy: the page address without its old query or hash, then the
- * pattern query string. The path stays, because the app may live under one.
+ * The link to copy: the site origin, then the pattern page, then its settings.
+ * The pattern page carries the pattern name, so a share link shows its card.
  */
-export function shareLink(href: string, search: string): string {
-  const base = href.split('#')[0].split('?')[0];
-  return `${base}${search}`;
+export function shareLink(
+  href: string,
+  patternId: PatternId,
+  search: string,
+  path: string = basePath
+): string {
+  const origin = new URL(href).origin;
+  return `${origin}${patternPath(patternId, path)}${search}`;
 }
 
 export function parseShareUrl(searchParams: URLSearchParams): {
@@ -98,9 +133,13 @@ export function updateUrl(
   patternId: PatternId,
   params: ParamValues,
   background: string = TRANSPARENT_BACKGROUND,
-  tileSize: number = DEFAULT_TILE_SIZE
+  tileSize: number = DEFAULT_TILE_SIZE,
+  path: string = basePath
 ): void {
   if (typeof window === 'undefined') return;
-  // A query string alone keeps the current path.
-  window.history.replaceState({}, '', shareSearch(patternId, params, background, tileSize));
+  window.history.replaceState(
+    {},
+    '',
+    patternAddress(patternId, params, background, tileSize, path)
+  );
 }

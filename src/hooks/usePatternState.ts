@@ -3,8 +3,10 @@ import { AppState, AppAction, PatternId, PatternSnapshot, ParamValues } from '..
 import { HISTORY_LIMIT, recordStep } from '../lib/history';
 import { getDefaultParams, patterns, sanitizeParams } from '../lib/patterns';
 import { fixVisibility, randomizeParams } from '../lib/utils';
-import { shareSearch, updateUrl } from '../lib/url';
+import { keptShareSearch, shareSearch, updateUrl } from '../lib/url';
 import { hydratePayload } from '../lib/hydrate';
+import { basePath } from '../lib/basePath';
+import { patternPath, patternTitle, routePattern } from '../lib/patternPages';
 import { getSettings } from '../lib/storage';
 import { TRANSPARENT_BACKGROUND, normalizeBackground } from '../lib/background';
 import { DEFAULT_TILE_SIZE } from '../lib/tileSize';
@@ -156,7 +158,25 @@ export function usePatternState() {
   useEffect(() => {
     if (hydrated.current) return;
     hydrated.current = true;
-    dispatch({ type: 'HYDRATE', payload: hydratePayload(window.location.search, getSettings()) });
+
+    const search = window.location.search;
+    const routeId = routePattern(window.location.pathname, basePath);
+    dispatch({ type: 'HYDRATE', payload: hydratePayload(search, getSettings(), routeId) });
+
+    // An old link holds the pattern name in the query. Point it at the pattern
+    // page, so a later share shows that pattern's card.
+    const query = new URLSearchParams(search);
+    const oldType = query.get('type');
+    const target =
+      routeId ?? (oldType && patterns[oldType] ? (oldType as PatternId) : null);
+    if (target && (routeId === null || query.has('type'))) {
+      window.history.replaceState(
+        {},
+        '',
+        `${patternPath(target, basePath)}${keptShareSearch(search)}`
+      );
+      document.title = patternTitle(target);
+    }
   }, []);
 
   // Keep the address bar in step, so a reload keeps the pattern.
@@ -167,10 +187,10 @@ export function usePatternState() {
       return;
     }
     // A fast drag fires many changes. Write once the values settle.
-    const id = window.setTimeout(
-      () => updateUrl(state.currentPattern, state.params, state.backgroundColor, state.tileSize),
-      300
-    );
+    const id = window.setTimeout(() => {
+      updateUrl(state.currentPattern, state.params, state.backgroundColor, state.tileSize);
+      document.title = patternTitle(state.currentPattern);
+    }, 300);
     return () => window.clearTimeout(id);
   }, [state.currentPattern, state.params, state.backgroundColor, state.tileSize]);
 

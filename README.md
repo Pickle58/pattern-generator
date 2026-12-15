@@ -9,7 +9,7 @@ A beautiful, interactive tool for creating seamless, tileable SVG patterns. Buil
 - **9 Pattern Types**: Grid, Dots, Bricks, Stripes, Waves, Truchet, Confetti, Hexagons, Noise
 - **Live Preview**: Real-time 3×3 tiled preview with single-tile toggle
 - **Dynamic Controls**: Auto-generated from Zod schemas (sliders, color pickers, toggles, number inputs)
-- **Shareable URLs**: The address bar always holds the current pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale
+- **Shareable URLs**: Every pattern has its own page at `/pattern/<id>/`, with its own title, description and card picture, so a share link shows that pattern in a chat app. The address bar holds the pattern, its params, its tile size and its background colour, so a reload keeps your work and a copied link opens the same pattern at the same scale. An old link that holds `type` in the query moves to the pattern page on load
 - **Background colour**: Transparent by default. Pick a colour to get a finished image, and it goes into the preview, the SVG, the CSS (as a `background-color` line) and the PNG
 - **Saved with the pattern**: A gallery item keeps its background colour and its tile size, so restoring it brings both back. Items saved before these fields existed restore as transparent, and keep the current tile size
 - **Export Options**:
@@ -66,7 +66,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm test
 ```
 
-The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a wrong page leads to the tool and keeps the settings of a share link, that a copy the browser refuses says it did not copy, that a failed copy never says it copied, that the share card picture is a 1200x630 PNG, that its address carries a mark of the picture so a new card gets a new address, that the page names it in both sets of share tags, with the picture type, the page language and a Twitter image description of its own, that the icon links carry the site path, and that the home-screen icon is a 180x180 PNG. They check that a share link keeps the page path, the background colour and the tile size, leaves out the settings that match the defaults, still opens an old link that holds every setting, opens a link with only a pattern name at that pattern's defaults, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
+The tests check the seam rules: grid spacing divides the tile, the dots have no part dots at the edges (also with large radii, offsets and stagger), the stagger rows alternate across the seam, the bricks repeat across every edge and alternate in rows, the Truchet arcs end on the cell edge midpoints and stay in their cell, the confetti tile holds every dot of its sheet and the seeded random function repeats, the hexagons keep their picked size and repeat across every edge, the noise keeps the settings that make it stitch, the stripes look the same one tile away in both directions, and the waves start and end at the same height. They also check that a wrong page leads to the tool and keeps the settings of a share link, that a copy the browser refuses says it did not copy, that a failed copy never says it copied, that the share card picture is a 1200x630 PNG, that each pattern has its own 1200x630 card picture with its own address mark, that the picture address carries a mark of the picture so a new card gets a new address, that the page names it in both sets of share tags, with the picture type, the page language and a Twitter image description of its own. They check that each pattern page has its own path, title, description, short description and card picture, that a pattern page opens its pattern with the settings from the query, and that an old link keeps only its settings on the pattern page. They check that the icon links carry the site path, and that the home-screen icon is a 180x180 PNG. They check that a share link points at the pattern page, keeps the background colour and the tile size, leaves out the settings that match the defaults, still opens an old link that holds every setting, opens a link with only a pattern name at that pattern's defaults, and drops a bad value, that a gallery file keeps its patterns and sizes, skips bad entries and stops at the gallery limit of 20, that undo groups a fast drag into one step, keeps 50 steps and clears redo after a new edit, and that randomize keeps every locked control. `npm run build` runs them first, so a broken seam stops the build. The GitHub Actions workflow in `.github/workflows/test.yml` runs `npm test` on every push and pull request.
 
 ### Preview Card Image
 
@@ -74,7 +74,7 @@ The tests check the seam rules: grid spacing divides the tile, the dots have no 
 npm run build:preview
 ```
 
-Redraws `public/preview.png`, the picture a chat app shows for a share link, and `public/apple-touch-icon.png`, the 180x180 home-screen icon on an iPhone. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, adds the app mark and the headline, at 1200x630. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. The icon links come from the site address, so they stay on the site path. A change needs a run, and the new files go in the same commit.
+Redraws `public/preview.png`, the default picture a chat app shows for a share link, `public/preview-<id>.png`, one picture for each pattern, and `public/apple-touch-icon.png`, the 180x180 home-screen icon on an iPhone. The script is `scripts/build-preview-image.ts`. It draws the patterns with the app's own SVG code, adds the app mark and the headline, at 1200x630. Each pattern card uses a fixed sample setting for that pattern. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. The icon links come from the site address, so they stay on the site path. A change needs a run, and the new files go in the same commit.
 
 ### Build
 
@@ -94,17 +94,22 @@ npm run start
 public/
 ├── apple-touch-icon.png # Home-screen icon for iPhone
 ├── favicon.svg          # Browser tab icon
-└── preview.png          # Preview image for share links
+├── preview.png          # Default preview image for share links
+├── preview-<id>.png     # Preview image for one pattern
 scripts/
-└── build-preview-image.ts  # Draws public/preview.png and public/apple-touch-icon.png
+└── build-preview-image.ts  # Draws the card pictures and the home-screen icon
 src/
 ├── app/
 │   ├── layout.tsx       # Root layout with metadata
 │   ├── not-found.tsx    # Wrong or old link page
-│   ├── page.tsx         # Main page component
+│   ├── page.tsx         # Root page
+│   ├── pattern/
+│   │   └── [id]/
+│   │       └── page.tsx # Static page for one pattern
 │   ├── globals.css      # Global styles + Tailwind
 │   └── providers.tsx    # Context providers
 ├── components/
+│   ├── PatternApp.tsx       # Tool screen, used by the root and pattern pages
 │   ├── PatternCanvas.tsx    # SVG preview with tiling
 │   ├── ControlsPanel.tsx    # Dynamic parameter controls
 │   ├── ControlField.tsx     # Individual control renderer
@@ -139,6 +144,7 @@ src/
 │   ├── random.ts            # Seeded random function
 │   ├── storage.ts           # localStorage helpers
 │   ├── url.ts               # URL encoding/decoding
+│   ├── patternPages.ts      # Pattern page paths, titles and descriptions
 │   └── utils.ts             # Shared utilities
 └── types/
     └── pattern.ts           # TypeScript types

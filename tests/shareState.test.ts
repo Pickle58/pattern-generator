@@ -5,6 +5,7 @@ import { initialState, patternReducer } from '../src/hooks/usePatternState';
 import { hydratePayload } from '../src/lib/hydrate';
 import { getDefaultParams } from '../src/lib/patterns';
 import { encodeParams } from '../src/lib/url';
+import type { PatternId } from '../src/types/pattern';
 
 // A reader who saved other settings before opening the link.
 const savedSettings = {
@@ -15,10 +16,10 @@ const savedSettings = {
 };
 
 /** Open a link the way the page does, and return the state that comes out. */
-function open(search: string) {
+function open(search: string, routeId: PatternId | null = null) {
   return patternReducer(initialState, {
     type: 'HYDRATE',
-    payload: hydratePayload(search, savedSettings),
+    payload: hydratePayload(search, savedSettings, routeId),
   });
 }
 
@@ -59,4 +60,29 @@ test('a link with a bad value falls back to the default', () => {
 
   assert.equal(state.currentPattern, 'dots');
   assert.equal(state.params.radius, getDefaultParams('dots').radius);
+});
+
+test('a pattern page opens its pattern with the settings from the query', () => {
+  const state = open(`?p=${encodeParams({ radius: 20 })}&t=512`, 'dots');
+
+  assert.equal(state.currentPattern, 'dots');
+  assert.equal(state.params.radius, 20);
+  assert.equal(state.params.spacing, 32, 'a setting the query leaves out comes from the defaults');
+  assert.equal(state.tileSize, 512);
+  assert.equal(state.backgroundColor, '#fde68a', 'a query with no colour keeps the saved colour');
+});
+
+test('a pattern page opens its pattern with its defaults when the query holds no settings', () => {
+  const state = open('', 'waves');
+
+  assert.equal(state.currentPattern, 'waves');
+  assert.deepEqual(state.params, getDefaultParams('waves'));
+  assert.equal(state.tileSize, 256);
+});
+
+test('a pattern page wins over an old pattern name in the query', () => {
+  const state = open('?type=grid', 'waves');
+
+  assert.equal(state.currentPattern, 'waves');
+  assert.deepEqual(state.params, getDefaultParams('waves'));
 });

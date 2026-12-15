@@ -20,6 +20,15 @@ import {
   appleIconUrl,
   faviconUrl,
 } from './siteIcons';
+import { getPattern } from './patterns';
+import {
+  patternDescription,
+  patternPageUrl,
+  patternPictureAlt,
+  patternTitle,
+  patternTwitterAlt,
+} from './patternPages';
+import { patternCardUrl } from './shareCard';
 
 // The words live in siteText, so the card picture can use them too.
 export {
@@ -78,3 +87,48 @@ export const pageMetadata: Metadata = {
     ],
   },
 };
+
+/** The tags of one pattern page, with its own words and its own card picture. */
+export function patternPageMetadata(patternId: string): Metadata {
+  if (!getPattern(patternId)) return pageMetadata;
+
+  const title = patternTitle(patternId);
+  const description = patternDescription(patternId);
+  const url = patternPageUrl(patternId, SITE_URL);
+  const card = patternCardUrl(patternId, SITE_URL);
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    icons: pageMetadata.icons,
+    openGraph: {
+      type: 'website',
+      locale: SITE_LOCALE,
+      url,
+      siteName: SITE_TITLE,
+      title,
+      description,
+      images: [
+        {
+          url: card,
+          type: PREVIEW_IMAGE_TYPE,
+          width: PREVIEW_IMAGE_WIDTH,
+          height: PREVIEW_IMAGE_HEIGHT,
+          alt: patternPictureAlt(patternId),
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [
+        {
+          url: card,
+          alt: patternTwitterAlt(patternId),
+        },
+      ],
+    },
+  };
+}

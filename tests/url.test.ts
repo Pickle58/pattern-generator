@@ -5,17 +5,20 @@ import {
   changedParams,
   decodeParams,
   encodeParams,
+  keptShareSearch,
   parseShareUrl,
+  patternAddress,
   shareLink,
   shareSearch,
 } from '../src/lib/url';
 import { getDefaultParams } from '../src/lib/patterns';
 import { DEFAULT_TILE_SIZE } from '../src/lib/tileSize';
 
-test('a share link keeps the background colour', () => {
-  const parsed = parseShareUrl(new URLSearchParams(shareSearch('dots', { radius: 12 }, '#fde68a')));
+test('a share query keeps the background colour and leaves the pattern to the page', () => {
+  const search = shareSearch('dots', { radius: 12 }, '#fde68a');
+  const parsed = parseShareUrl(new URLSearchParams(search));
 
-  assert.equal(parsed.patternId, 'dots');
+  assert.equal(parsed.patternId, null);
   assert.deepEqual(parsed.params, { radius: 12 });
   assert.equal(parsed.background, '#fde68a');
 });
@@ -44,9 +47,12 @@ test('a link with no tile size, or a bad one, leaves the saved setting', () => {
   assert.equal(parseShareUrl(new URLSearchParams('type=grid&t=100')).tileSize, null);
 });
 
-test('a link holds only the pattern name when every setting is a default', () => {
-  assert.equal(shareSearch('grid', getDefaultParams('grid')), '?type=grid');
-  assert.equal(shareSearch('confetti', getDefaultParams('confetti'), 'transparent', DEFAULT_TILE_SIZE), '?type=confetti');
+test('a default link holds no query at all', () => {
+  assert.equal(shareSearch('grid', getDefaultParams('grid')), '');
+  assert.equal(
+    shareSearch('confetti', getDefaultParams('confetti'), 'transparent', DEFAULT_TILE_SIZE),
+    ''
+  );
 });
 
 test('a short link stays short', () => {
@@ -83,18 +89,44 @@ test('an old link with every setting still opens the same pattern', () => {
   assert.equal(parsed.background, '#fde68a');
 });
 
-test('a share link keeps the page path', () => {
+test('a share link points at the pattern page', () => {
   const search = shareSearch('grid', { spacing: 48 });
   // The app lives under a base path on GitHub Pages.
   assert.equal(
-    shareLink('https://pickle58.github.io/pattern-generator/', search),
-    `https://pickle58.github.io/pattern-generator/${search}`
+    shareLink('https://pickle58.github.io/pattern-generator/', 'grid', search, '/pattern-generator'),
+    `https://pickle58.github.io/pattern-generator/pattern/grid/${search}`
   );
 });
 
 test('a share link drops an old query and a hash', () => {
   const search = shareSearch('dots', { radius: 12 });
-  assert.equal(shareLink('http://localhost:3000/?type=grid#top', search), `http://localhost:3000/${search}`);
+  assert.equal(
+    shareLink('http://localhost:3000/?type=grid#top', 'dots', search, ''),
+    `http://localhost:3000/pattern/dots/${search}`
+  );
+});
+
+test('a pattern address holds the pattern path and its settings', () => {
+  const params = { ...getDefaultParams('waves'), amplitude: 30 };
+  const address = patternAddress('waves', params, '#fde68a', 256, '/pattern-generator');
+
+  assert.ok(address.startsWith('/pattern-generator/pattern/waves/?'));
+  const parsed = parseShareUrl(new URLSearchParams(address.split('?')[1]));
+  assert.deepEqual(parsed.params, { amplitude: 30 });
+  assert.equal(parsed.tileSize, 256);
+  assert.equal(parsed.background, '#fde68a');
+  assert.equal(
+    patternAddress('grid', getDefaultParams('grid'), 'transparent', DEFAULT_TILE_SIZE, ''),
+    '/pattern/grid/'
+  );
+});
+
+test('an old link keeps only its settings on the pattern page', () => {
+  assert.equal(
+    keptShareSearch('?type=confetti&p=abc&t=256&bg=%23fde68a&utm_source=chat'),
+    '?p=abc&t=256&bg=%23fde68a'
+  );
+  assert.equal(keptShareSearch('?type=waves'), '');
 });
 
 test('params survive the round trip', () => {
