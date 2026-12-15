@@ -6,6 +6,7 @@ import {
   readBackgroundParam,
 } from './background';
 import { DEFAULT_TILE_SIZE, readTileSize } from './tileSize';
+import { getDefaultParams } from './patterns';
 
 export function encodeParams(params: ParamValues): string {
   try {
@@ -28,6 +29,26 @@ export function decodeParams(encoded: string): ParamValues | null {
   }
 }
 
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The settings that differ from the pattern's own defaults.
+ *
+ * A setting left at its default costs nothing in the link, and the reader
+ * fills it in from the same defaults.
+ */
+export function changedParams(patternId: PatternId, params: ParamValues): ParamValues {
+  const defaults = getDefaultParams(patternId) as ParamValues;
+  const changed: ParamValues = {};
+
+  for (const key of Object.keys(params)) {
+    if (key in defaults && same(params[key], defaults[key])) continue;
+    changed[key] = params[key];
+  }
+
+  return changed;
+}
+
 /** The query string that holds a pattern, its params, its background and its tile size. */
 export function shareSearch(
   patternId: PatternId,
@@ -37,9 +58,14 @@ export function shareSearch(
 ): string {
   const search = new URLSearchParams();
   search.set('type', patternId);
-  search.set('p', encodeParams(params));
-  // The size is always written: a reader may keep a different one.
-  search.set('t', String(tileSize));
+
+  // Only the settings that change, so the link stays short.
+  const changed = changedParams(patternId, params);
+  if (Object.keys(changed).length > 0) search.set('p', encodeParams(changed));
+
+  // The default size is left out too.
+  if (tileSize !== DEFAULT_TILE_SIZE) search.set('t', String(tileSize));
+
   // Transparent is the same as no colour, so the link stays short.
   if (!isTransparent(background)) search.set('bg', normalizeBackground(background));
   return `?${search.toString()}`;

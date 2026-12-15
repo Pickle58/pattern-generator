@@ -119,6 +119,7 @@ export function patternReducer(state: AppState, action: AppAction): AppState {
       if (patternId && patterns[patternId]) {
         next.currentPattern = patternId;
         // Share links are untrusted: every field is checked by its schema.
+        // A link that holds only the pattern name opens it with its defaults.
         next.params = sanitizeParams(patternId, params);
       }
       // The effects below run once the real settings are in place.
@@ -162,7 +163,8 @@ export function usePatternState() {
       type: 'HYDRATE',
       payload: {
         ...settings,
-        ...(patternId && params ? { patternId, params } : {}),
+        // A short link may hold no settings at all, so the name alone counts.
+        ...(patternId ? { patternId, params } : {}),
         // A link wins over the saved setting. An old link has no size.
         ...(background ? { backgroundColor: background } : {}),
         ...(tileSize ? { tileSize } : {}),
