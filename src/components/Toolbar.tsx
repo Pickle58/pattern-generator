@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { Button } from './ui/Button';
+import { QrModal } from './QrModal';
 import { usePatternContext } from '@/context/PatternContext';
 import {
   buildOptimizedSvg,
@@ -14,7 +15,7 @@ import { patternTitle } from '@/lib/patternPages';
 import { browserShareSheet, sharePattern } from '@/lib/shareAction';
 import { copyFailed, copyMessage } from '@/lib/copyMessage';
 import type { CopyState } from '@/lib/copyMessage';
-import { Check, Copy, Download, Grid, Layout, Moon, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
+import { Check, Copy, Download, Grid, Layout, Moon, QrCode, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
 
 export function Toolbar() {
   const {
@@ -34,6 +35,8 @@ export function Toolbar() {
 
   const [onLightTab, setOnLightTab] = useState<'svg' | 'css'>('svg');
   const [copied, setCopied] = useState<CopyState | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrLink, setQrLink] = useState('');
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /** Show what a copy did, and clear the line after a moment. */
@@ -65,6 +68,11 @@ export function Toolbar() {
     // A user who closes the share sheet gets no message and no copy.
     if (result === 'cancelled') return;
     showCopyResult(result);
+  };
+
+  const openQr = () => {
+    setQrLink(shareLink(window.location.href, currentPattern, shareUrl));
+    setQrOpen(true);
   };
 
   // A screen reader reads this line when it changes.
@@ -188,6 +196,16 @@ export function Toolbar() {
           )}
         </Button>
 
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={openQr}
+          aria-label="Show QR code"
+          className="hidden sm:inline-flex"
+        >
+          <QrCode className="h-4 w-4" />
+        </Button>
+
         <span
           role="status"
           aria-live="polite"
@@ -198,6 +216,13 @@ export function Toolbar() {
           {statusMessage}
         </span>
       </div>
+
+      <QrModal
+        isOpen={qrOpen}
+        onClose={() => setQrOpen(false)}
+        link={qrLink}
+        title={patternTitle(currentPattern)}
+      />
     </header>
   );
 }
