@@ -2,13 +2,15 @@
  * Draw `public/preview.png`, the picture a chat app shows for a share link.
  *
  * The arcs come from the app's own Truchet code, so the card matches the
- * pattern in the tool. Run `npm run build:preview` after a change here, and
- * commit the new picture with it.
+ * pattern in the tool. The subline is the page description, so the picture and
+ * the share tags always say the same words. Run `npm run build:preview` after a
+ * change here, and commit the new picture with it.
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { truchetPath } from '../src/lib/patterns/truchet';
+import { SITE_DESCRIPTION } from '../src/lib/siteText';
 
 // The card size that chat apps ask for.
 const WIDTH = 1200;
@@ -28,6 +30,32 @@ const HEADLINE = '#f8fafc';
 const SUBLINE = '#93c5fd';
 const FONT = 'Arial, Helvetica, sans-serif';
 
+const SHORT_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+const escapeXml = (text: string): string => text.replace(/[&<>]/g, (c) => SHORT_ESCAPES[c]);
+
+/** Break the words into lines that fit the panel. */
+function wrap(text: string, most = 30): string[] {
+  const lines: string[] = [];
+  let line = '';
+
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && next.length > most) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+
+  return lines;
+}
+
+// The headline stays on two lines, as it was drawn from the start.
+const HEADLINE_LINES = ['Seamless SVG', 'Pattern Generator'];
+const sublines = wrap(SITE_DESCRIPTION);
+
 // The arcs fill the whole width. The rows below the card fall outside it.
 const arcs = truchetPath({ cellSize: CELL, seed: SEED, strokeWidth: STROKE, color: LINE }, WIDTH);
 
@@ -36,9 +64,16 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
   <path d="${arcs}" fill="none" stroke="${LINE}" stroke-width="${STROKE}" stroke-linecap="round"/>
   <rect x="0" y="0" width="${PANEL}" height="${HEIGHT}" fill="${BACKGROUND}"/>
   <rect x="${PANEL}" y="0" width="6" height="${HEIGHT}" fill="${EDGE}"/>
-  <text x="72" y="250" font-family="${FONT}" font-size="72" font-weight="bold" fill="${HEADLINE}">Seamless SVG</text>
-  <text x="72" y="336" font-family="${FONT}" font-size="72" font-weight="bold" fill="${HEADLINE}">Pattern Generator</text>
-  <text x="72" y="440" font-family="${FONT}" font-size="32" fill="${SUBLINE}">Make a pattern and export SVG or CSS.</text>
+  ${HEADLINE_LINES.map(
+    (line, i) =>
+      `<text x="72" y="${250 + i * 86}" font-family="${FONT}" font-size="72" font-weight="bold" fill="${HEADLINE}">${escapeXml(line)}</text>`
+  ).join('\n  ')}
+  ${sublines
+    .map(
+      (line, i) =>
+        `<text x="72" y="${440 + i * 44}" font-family="${FONT}" font-size="32" fill="${SUBLINE}">${escapeXml(line)}</text>`
+    )
+    .join('\n  ')}
 </svg>`;
 
 async function main(): Promise<void> {

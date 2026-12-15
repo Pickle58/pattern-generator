@@ -90,6 +90,16 @@ test('the description is short enough for a small card', () => {
   assert.equal(tags.twitter.description, SITE_DESCRIPTION);
 });
 
+test('the card picture takes its words from the page description', () => {
+  const source = readFileSync(path.join(process.cwd(), 'scripts', 'build-preview-image.ts'), 'utf8');
+
+  assert.match(source, /SITE_DESCRIPTION/, 'the picture script must use the page description');
+  assert.ok(
+    !source.includes('Make a pattern and export SVG'),
+    'the picture script must not keep words of its own'
+  );
+});
+
 test('layout.tsx sends the tags the card test reads', () => {
   const source = readFileSync(path.join(process.cwd(), 'src', 'app', 'layout.tsx'), 'utf8');
 
