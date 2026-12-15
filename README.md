@@ -74,7 +74,7 @@ The tests check the seam rules: grid spacing divides the tile, the dots have no 
 npm run build:preview
 ```
 
-Redraws `public/preview.png`, the picture a chat app shows for a share link. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, then adds the headline, at 1200x630. A change to the picture needs a run, and the new file goes in the same commit.
+Redraws `public/preview.png`, the picture a chat app shows for a share link. The script is `scripts/build-preview-image.ts`. It draws the sample Truchet pattern with the app's own arc code, then adds the headline, at 1200x630. The subline is the page description from `src/lib/siteText.ts`, so the picture and the share tags say the same words. A change to the picture needs a run, and the new file goes in the same commit.
 
 ### Build
 
