@@ -10,8 +10,16 @@ export const PREVIEW_IMAGE_TYPE = 'image/png';
 export const PREVIEW_IMAGE_WIDTH = 1200;
 export const PREVIEW_IMAGE_HEIGHT = 630;
 
+/** The name start of the card picture for one pattern. */
+const PATTERN_CARD_START = 'preview-';
+
 export function previewImageFile(): string {
   return path.join(process.cwd(), 'public', PREVIEW_IMAGE);
+}
+
+/** The card picture for one pattern, such as `preview-waves.png`. */
+export function patternCardFile(patternId: string): string {
+  return path.join(process.cwd(), 'public', `${PATTERN_CARD_START}${patternId}.png`);
 }
 
 /**
@@ -24,9 +32,23 @@ export function previewImageVersion(file: string = previewImageFile()): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 }
 
+/** An address for one picture, with the mark of the picture in it. */
+function imageUrl(base: string, name: string, file: string): string {
+  return `${base}${name}?v=${previewImageVersion(file)}`;
+}
+
 /** The picture address, with the mark of the picture in it. */
 export function previewImageUrl(base: string, file: string = previewImageFile()): string {
-  return `${base}${PREVIEW_IMAGE}?v=${previewImageVersion(file)}`;
+  return imageUrl(base, PREVIEW_IMAGE, file);
+}
+
+/** The picture address for one pattern, with the mark of that picture in it. */
+export function patternCardUrl(
+  patternId: string,
+  base: string,
+  file: string = patternCardFile(patternId)
+): string {
+  return imageUrl(base, `${PATTERN_CARD_START}${patternId}.png`, file);
 }
 
 /**

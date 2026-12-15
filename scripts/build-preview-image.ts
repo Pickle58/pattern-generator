@@ -1,8 +1,9 @@
 /**
  * Draw `public/preview.png`, the picture a chat app shows for a share link,
- * and `public/apple-touch-icon.png`, the home-screen icon on an iPhone.
+ * `public/preview-<id>.png`, one card for each pattern, and
+ * `public/apple-touch-icon.png`, the home-screen icon on an iPhone.
  *
- * The arcs come from the app's own Truchet code, so the card matches the
+ * Each pattern card uses the app's own SVG code, so the card matches the
  * pattern in the tool. The subline is the page description, so the picture and
  * the share tags always say the same words. The app mark matches the tab icon.
  * Run `npm run build:preview` after a change here, and commit the new files
@@ -11,6 +12,8 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { generatePatternBody } from '../src/lib/export';
+import { getPatternTileSize, patternOrder, patterns } from '../src/lib/patterns';
 import { truchetPath } from '../src/lib/patterns/truchet';
 import { SITE_DESCRIPTION } from '../src/lib/siteText';
 
@@ -21,7 +24,7 @@ const HEIGHT = 630;
 // The home-screen icon size that iOS asks for.
 const ICON_SIZE = 180;
 
-// The sample pattern.
+// The sample pattern of the default card.
 const CELL = 60;
 const SEED = 7;
 const LINE = '#60a5fa';
@@ -77,23 +80,22 @@ function wrap(text: string, most = 30): string[] {
   return lines;
 }
 
-// The headline stays on two lines, as it was drawn from the start.
-const HEADLINE_LINES = ['Seamless SVG', 'Pattern Generator'];
 const sublines = wrap(SITE_DESCRIPTION);
 
-// The arcs fill the whole width. The rows below the card fall outside it.
-const arcs = truchetPath({ cellSize: CELL, seed: SEED, strokeWidth: STROKE, color: LINE }, WIDTH);
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+/** The card picture, with one drawing and a headline of its own. */
+function cardSvg(drawing: string, headlineLines: string[]): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${BACKGROUND}"/>
-  <path d="${arcs}" fill="none" stroke="${LINE}" stroke-width="${STROKE}" stroke-linecap="round"/>
+  ${drawing}
   <rect x="0" y="0" width="${PANEL}" height="${HEIGHT}" fill="${BACKGROUND}"/>
   <rect x="${PANEL}" y="0" width="6" height="${HEIGHT}" fill="${EDGE}"/>
   ${appMark(MARK_X, MARK_Y, MARK_SIZE)}
-  ${HEADLINE_LINES.map(
-    (line, i) =>
-      `<text x="72" y="${250 + i * 86}" font-family="${FONT}" font-size="72" font-weight="bold" fill="${HEADLINE}">${escapeXml(line)}</text>`
-  ).join('\n  ')}
+  ${headlineLines
+    .map(
+      (line, i) =>
+        `<text x="72" y="${250 + i * 86}" font-family="${FONT}" font-size="72" font-weight="bold" fill="${HEADLINE}">${escapeXml(line)}</text>`
+    )
+    .join('\n  ')}
   ${sublines
     .map(
       (line, i) =>
@@ -101,29 +103,112 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
     )
     .join('\n  ')}
 </svg>`;
+}
+
+// The arcs fill the whole width. The rows below the card fall outside it.
+const arcs = truchetPath({ cellSize: CELL, seed: SEED, strokeWidth: STROKE, color: LINE }, WIDTH);
+const defaultSvg = cardSvg(
+  `<path d="${arcs}" fill="none" stroke="${LINE}" stroke-width="${STROKE}" stroke-linecap="round"/>`,
+  ['Seamless SVG', 'Pattern Generator']
+);
+
+interface PatternSample {
+  /** The tile size that shows the pattern well on the card. */
+  tileSize: number;
+  params: Record<string, string | number | boolean>;
+}
+
+// One fixed sample for each pattern. The card shows the pattern with these
+// settings, not the settings of a share link.
+const PATTERN_SAMPLES: Record<(typeof patternOrder)[number], PatternSample> = {
+  grid: {
+    tileSize: 192,
+    params: { spacing: 48, strokeWidth: 2, color: LINE, showHorizontal: true, showVertical: true },
+  },
+  dots: {
+    tileSize: 192,
+    params: { radius: 6, spacing: 48, offsetX: 0, offsetY: 0, color: LINE, stagger: true },
+  },
+  bricks: {
+    tileSize: 192,
+    params: { brickWidth: 58, brickHeight: 26, gap: 6, color: LINE, stagger: true },
+  },
+  stripes: {
+    tileSize: 160,
+    params: { width: 24, gap: 24, color: LINE, direction: true },
+  },
+  waves: {
+    tileSize: 200,
+    params: { amplitude: 20, frequency: 2, phase: 0, color: LINE, layers: 4, strokeWidth: 3 },
+  },
+  truchet: {
+    tileSize: WIDTH,
+    params: { cellSize: CELL, seed: SEED, strokeWidth: STROKE, color: LINE },
+  },
+  confetti: {
+    tileSize: 180,
+    params: { count: 60, radius: 5, color: LINE, seed: SEED },
+  },
+  hexagons: {
+    tileSize: 192,
+    params: { size: 40, strokeWidth: 3, fill: false, color: LINE, gap: 4 },
+  },
+  noise: {
+    // One tile fills the visible side: its seams fall under the panel or
+    // outside the card, so the card shows no tile edges.
+    tileSize: HEIGHT,
+    params: {
+      scale: 6,
+      octaves: 2,
+      threshold: 0.55,
+      color1: '#1e3a8a',
+      color2: '#3b82f6',
+      seed: 42,
+    },
+  },
+};
+
+/** The picture for one pattern, drawn from the app's own pattern code. */
+function patternSvg(id: (typeof patternOrder)[number]): string {
+  const sample = PATTERN_SAMPLES[id];
+  const { width: tileWidth, height: tileHeight } = getPatternTileSize(
+    id,
+    sample.params,
+    sample.tileSize
+  );
+  const body = generatePatternBody(id, sample.params, sample.tileSize);
+  const drawing = `<defs>
+    <pattern id="card-tile" width="${tileWidth}" height="${tileHeight}" patternUnits="userSpaceOnUse">
+      ${body}
+    </pattern>
+  </defs>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#card-tile)"/>`;
+
+  return cardSvg(drawing, [patterns[id].name, 'Pattern Generator']);
+}
 
 // The home-screen icon is full square: iOS rounds the corners itself.
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ICON_SIZE}" height="${ICON_SIZE}" viewBox="0 0 32 32">
   ${appMark(0, 0, 32, 0)}
 </svg>`;
 
+async function writePng(folder: string, name: string, svg: string): Promise<void> {
+  const target = path.join(folder, name);
+  const info = await sharp(Buffer.from(svg))
+    .png({ compressionLevel: 9, palette: true })
+    .toFile(target);
+  console.log(`wrote public/${name}, ${info.width}x${info.height}, ${info.size} bytes`);
+}
+
 async function main(): Promise<void> {
   const folder = path.join(process.cwd(), 'public');
   await mkdir(folder, { recursive: true });
 
-  const cardTarget = path.join(folder, 'preview.png');
-  const card = await sharp(Buffer.from(svg))
-    .png({ compressionLevel: 9, palette: true })
-    .toFile(cardTarget);
-  console.log(`wrote public/preview.png, ${card.width}x${card.height}, ${card.size} bytes`);
-
-  const iconTarget = path.join(folder, 'apple-touch-icon.png');
-  const icon = await sharp(Buffer.from(iconSvg))
-    .png({ compressionLevel: 9, palette: true })
-    .toFile(iconTarget);
-  console.log(
-    `wrote public/apple-touch-icon.png, ${icon.width}x${icon.height}, ${icon.size} bytes`
-  );
+  await writePng(folder, 'preview.png', defaultSvg);
+  for (const id of patternOrder) {
+    await writePng(folder, `preview-${id}.png`, patternSvg(id));
+  }
+  await writePng(folder, 'apple-touch-icon.png', iconSvg);
 }
 
 main().catch((error) => {

@@ -8,10 +8,13 @@ import {
   PREVIEW_IMAGE_HEIGHT,
   PREVIEW_IMAGE_TYPE,
   PREVIEW_IMAGE_WIDTH,
+  patternCardFile,
+  patternCardUrl,
   previewImageUrl,
   previewImageVersion,
   readPngSize,
 } from '../src/lib/shareCard';
+import { patternOrder } from '../src/lib/patterns';
 import {
   SITE_DESCRIPTION,
   SITE_TWITTER_PICTURE_ALT,
@@ -99,6 +102,38 @@ test('the card picture takes its words from the page description', () => {
     !source.includes('Make a pattern and export SVG'),
     'the picture script must not keep words of its own'
   );
+});
+
+test('each pattern has its own 1200x630 card picture', () => {
+  for (const id of patternOrder) {
+    assert.deepEqual(
+      readPngSize(patternCardFile(id)),
+      { width: PREVIEW_IMAGE_WIDTH, height: PREVIEW_IMAGE_HEIGHT },
+      `the ${id} card must be 1200x630`
+    );
+  }
+});
+
+test('each pattern card address carries a mark of its own picture', () => {
+  const marks = patternOrder.map((id) => {
+    const version = previewImageVersion(patternCardFile(id));
+    assert.equal(patternCardUrl(id, SITE_URL), `${SITE_URL}preview-${id}.png?v=${version}`);
+    return version;
+  });
+
+  assert.equal(
+    new Set(marks).size,
+    patternOrder.length,
+    'each pattern card must be a different picture'
+  );
+  assert.notEqual(patternCardUrl('waves', SITE_URL), previewImageUrl(SITE_URL));
+});
+
+test('the card picture script draws a card for every pattern', () => {
+  const source = readFileSync(path.join(process.cwd(), 'scripts', 'build-preview-image.ts'), 'utf8');
+
+  assert.match(source, /patternOrder/, 'the script must walk the pattern list');
+  assert.match(source, /generatePatternBody/, 'the script must use the app pattern code');
 });
 
 test('the icon links carry the site path, not the root', () => {

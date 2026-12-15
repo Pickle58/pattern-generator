@@ -7,6 +7,9 @@ const basePath = raw && !raw.startsWith('/') ? `/${raw}` : raw;
 
 const nextConfig = {
   output: 'export',
+  // A pattern page is a folder with an index page, so /pattern/waves/ works
+  // on GitHub Pages without a redirect.
+  trailingSlash: true,
   images: {
     unoptimized: true,
   },
