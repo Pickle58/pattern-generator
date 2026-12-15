@@ -6,12 +6,13 @@ import path from 'node:path';
 
 import {
   PREVIEW_IMAGE_HEIGHT,
+  PREVIEW_IMAGE_TYPE,
   PREVIEW_IMAGE_WIDTH,
   previewImageUrl,
   previewImageVersion,
   readPngSize,
 } from '../src/lib/shareCard';
-import { SITE_URL, pageMetadata } from '../src/lib/metadata';
+import { SITE_TWITTER_PICTURE_ALT, SITE_URL, pageMetadata } from '../src/lib/metadata';
 
 test('the card picture is a 1200x630 PNG', () => {
   const size = readPngSize();
@@ -55,8 +56,24 @@ test('the page names the picture in both sets of share tags', () => {
   assert.equal(share.url, url);
   assert.equal(share.width, 1200);
   assert.equal(share.height, 630);
-  assert.equal(tags.twitter.images[0], url);
+  assert.equal(tags.twitter.images[0].url, url);
   assert.equal(tags.twitter.card, 'summary_large_image');
+});
+
+test('the card tags say the picture type, the page language and a Twitter description', () => {
+  const tags = pageMetadata as any;
+  const share = tags.openGraph.images[0];
+
+  assert.equal(share.type, 'image/png');
+  assert.equal(share.type, PREVIEW_IMAGE_TYPE);
+  assert.equal(tags.openGraph.locale, 'en_US');
+  assert.equal(tags.twitter.images[0].alt, SITE_TWITTER_PICTURE_ALT);
+  assert.ok(SITE_TWITTER_PICTURE_ALT.length > 0, 'the Twitter description must not be empty');
+  assert.notEqual(
+    SITE_TWITTER_PICTURE_ALT,
+    share.alt,
+    'the Twitter description must be its own words'
+  );
 });
 
 test('layout.tsx sends the tags the card test reads', () => {

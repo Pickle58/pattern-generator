@@ -4,6 +4,7 @@ import path from 'node:path';
 
 /** The picture a chat app shows for a share link. */
 export const PREVIEW_IMAGE = 'preview.png';
+export const PREVIEW_IMAGE_TYPE = 'image/png';
 
 /** The card size that chat apps ask for. */
 export const PREVIEW_IMAGE_WIDTH = 1200;
