@@ -14,7 +14,8 @@ import {
   previewImageVersion,
   readPngSize,
 } from '../src/lib/shareCard';
-import { patternOrder } from '../src/lib/patterns';
+import { getDefaultParams, patternOrder } from '../src/lib/patterns';
+import { patternCardSvg } from '../src/lib/cardPicture';
 import {
   SITE_DESCRIPTION,
   SITE_TWITTER_PICTURE_ALT,
@@ -95,12 +96,15 @@ test('the description is short enough for a small card', () => {
 });
 
 test('the card picture takes its words from the page description', () => {
-  const source = readFileSync(path.join(process.cwd(), 'scripts', 'build-preview-image.ts'), 'utf8');
+  const source = readFileSync(
+    path.join(process.cwd(), 'src', 'lib', 'cardPicture.ts'),
+    'utf8'
+  );
 
-  assert.match(source, /SITE_DESCRIPTION/, 'the picture script must use the page description');
+  assert.match(source, /SITE_DESCRIPTION/, 'the picture code must use the page description');
   assert.ok(
     !source.includes('Make a pattern and export SVG'),
-    'the picture script must not keep words of its own'
+    'the picture code must not keep words of its own'
   );
 });
 
@@ -130,10 +134,39 @@ test('each pattern card address carries a mark of its own picture', () => {
 });
 
 test('the card picture script draws a card for every pattern', () => {
-  const source = readFileSync(path.join(process.cwd(), 'scripts', 'build-preview-image.ts'), 'utf8');
+  const script = readFileSync(
+    path.join(process.cwd(), 'scripts', 'build-preview-image.ts'),
+    'utf8'
+  );
+  const picture = readFileSync(
+    path.join(process.cwd(), 'src', 'lib', 'cardPicture.ts'),
+    'utf8'
+  );
 
-  assert.match(source, /patternOrder/, 'the script must walk the pattern list');
-  assert.match(source, /generatePatternBody/, 'the script must use the app pattern code');
+  assert.match(script, /patternOrder/, 'the script must walk the pattern list');
+  assert.match(script, /patternCardSvg/, 'the script must draw each pattern card');
+  assert.match(picture, /generatePatternBody/, 'the card must use the app pattern code');
+});
+
+test('a share card uses the current colour, tile size and background', () => {
+  const params = { ...getDefaultParams('grid'), color: '#fde68a' };
+  const svg = patternCardSvg('grid', params, 256, '#111827');
+
+  assert.ok(svg.includes('width="1200" height="630"'), 'the card must keep its size');
+  assert.ok(svg.includes('stroke="#fde68a"'), 'the card must use the pattern colour');
+  assert.ok(!svg.includes('stroke="#3b82f6"'), 'the card must not use the sample colour');
+  assert.ok(svg.includes('width="256" height="256"'), 'the card must use the tile size');
+  assert.ok(svg.includes('fill="#111827"'), 'the card must use the background colour');
+});
+
+test('a share card with no background keeps the navy card colour', () => {
+  const params = { ...getDefaultParams('waves'), color: '#f472b6', amplitude: 30 };
+  const svg = patternCardSvg('waves', params, 512, 'transparent');
+
+  assert.ok(svg.includes('stroke="#f472b6"'), 'the card must use the pattern colour');
+  assert.ok(svg.includes('width="512" height="512"'), 'the card must use the tile size');
+  assert.ok(svg.includes('fill="#0f172a"'), 'a transparent background keeps navy');
+  assert.ok(svg.includes('fill-opacity'), 'the card must draw waves');
 });
 
 test('the icon links carry the site path, not the root', () => {

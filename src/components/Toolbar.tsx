@@ -12,7 +12,8 @@ import {
 } from '@/lib/export';
 import { shareLink } from '@/lib/url';
 import { patternTitle } from '@/lib/patternPages';
-import { browserShareSheet, sharePattern } from '@/lib/shareAction';
+import { browserCanShareFiles, browserShareSheet, sharePattern } from '@/lib/shareAction';
+import { shareCardFile } from '@/lib/shareCardFile';
 import { copyFailed, copyMessage } from '@/lib/copyMessage';
 import type { CopyState } from '@/lib/copyMessage';
 import { Check, Copy, Download, Grid, Layout, Moon, QrCode, Redo2, Share2, Sun, Undo2 } from 'lucide-react';
@@ -61,9 +62,24 @@ export function Toolbar() {
 
   const handleShare = async () => {
     const link = shareLink(window.location.href, currentPattern, shareUrl);
+    const share = browserShareSheet();
+    let files: File[] | undefined;
+
+    // The link preview on a static host keeps the sample picture. Share a card
+    // made from the current settings too, when the browser can send files.
+    if (share) {
+      try {
+        const card = await shareCardFile(currentPattern, params, tileSize, backgroundColor);
+        if (browserCanShareFiles([card])) files = [card];
+      } catch {
+        // A browser that cannot draw the card still shares the link.
+      }
+    }
+
     const result = await sharePattern(patternTitle(currentPattern), link, {
-      share: browserShareSheet(),
+      share,
       copy: copyToClipboard,
+      files,
     });
     // A user who closes the share sheet gets no message and no copy.
     if (result === 'cancelled') return;

@@ -250,19 +250,23 @@ export function downloadFile(content: BlobPart, filename: string, mimeType: stri
 }
 
 /** Draw an SVG string on a canvas and return a PNG blob. */
-export function svgToPngBlob(svg: string, pixelSize: number): Promise<Blob> {
+export function svgToPngBlob(
+  svg: string,
+  pixelWidth: number,
+  pixelHeight: number = pixelWidth
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width = pixelSize;
-      canvas.height = pixelSize;
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
         reject(new Error('Canvas is not available'));
         return;
       }
-      ctx.drawImage(image, 0, 0, pixelSize, pixelSize);
+      ctx.drawImage(image, 0, 0, pixelWidth, pixelHeight);
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
         else reject(new Error('PNG encoding failed'));

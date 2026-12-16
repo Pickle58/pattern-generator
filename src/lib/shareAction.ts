@@ -5,6 +5,8 @@ export type ShareResult = 'shared' | 'cancelled' | 'share' | 'share-failed';
 export interface ShareData {
   title: string;
   text: string;
+  /** A card picture made from the current settings, when the browser shares files. */
+  files?: File[];
 }
 
 /** The browser share sheet function, or undefined when there is none. */
@@ -21,6 +23,18 @@ export function browserShareSheet(): ShareSheet | undefined {
     return undefined;
   }
   return navigator.share.bind(navigator);
+}
+
+/** True when the browser can share these files. */
+export function browserCanShareFiles(files: File[]): boolean {
+  if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') {
+    return false;
+  }
+  try {
+    return navigator.canShare({ files });
+  } catch {
+    return false;
+  }
 }
 
 function isCancel(error: unknown): boolean {
@@ -45,18 +59,38 @@ export async function sharePattern(
   options: {
     share?: ShareSheet;
     copy: (text: string) => Promise<boolean>;
+    files?: File[];
   }
 ): Promise<ShareResult> {
   if (options.share) {
-    try {
-      await options.share({ title, text: shareText(title, link) });
-      return 'shared';
-    } catch (error) {
-      if (isCancel(error)) return 'cancelled';
-      // A share sheet that fails falls back to a copy.
-    }
+    const text = shareText(title, link);
+    const data: ShareData = { title, text };
+    if (options.files?.length) data.files = options.files;
+
+    const first = await tryShare(options.share, data);
+    // A browser or share target that refuses the picture gets the link alone.
+    const outcome =
+      first === 'failed' && data.files
+        ? await tryShare(options.share, { title, text })
+        : first;
+    if (outcome === 'shared') return 'shared';
+    if (outcome === 'cancelled') return 'cancelled';
+    // A share sheet that fails falls back to a copy.
   }
 
   const copied = await options.copy(link);
   return copied ? 'share' : 'share-failed';
+}
+
+/** Run one share sheet call. A closed sheet is not a failure. */
+async function tryShare(
+  share: ShareSheet,
+  data: ShareData
+): Promise<'shared' | 'cancelled' | 'failed'> {
+  try {
+    await share(data);
+    return 'shared';
+  } catch (error) {
+    return isCancel(error) ? 'cancelled' : 'failed';
+  }
 }

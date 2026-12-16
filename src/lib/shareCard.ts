@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { CARD_HEIGHT, CARD_WIDTH } from './cardPicture';
 
 /** The picture a chat app shows for a share link. */
 export const PREVIEW_IMAGE = 'preview.png';
 export const PREVIEW_IMAGE_TYPE = 'image/png';
 
 /** The card size that chat apps ask for. */
-export const PREVIEW_IMAGE_WIDTH = 1200;
-export const PREVIEW_IMAGE_HEIGHT = 630;
+export const PREVIEW_IMAGE_WIDTH = CARD_WIDTH;
+export const PREVIEW_IMAGE_HEIGHT = CARD_HEIGHT;
 
 /** The name start of the card picture for one pattern. */
 const PATTERN_CARD_START = 'preview-';
