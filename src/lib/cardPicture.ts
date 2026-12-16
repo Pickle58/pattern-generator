@@ -92,7 +92,7 @@ export function cardSvg(
 </svg>`;
 }
 
-/** The picture for one pattern with the settings of a link. */
+/** A card picture for one pattern with the given settings. */
 export function patternCardSvg(
   patternId: string,
   params: Record<string, any>,

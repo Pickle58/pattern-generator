@@ -148,7 +148,7 @@ test('the card picture script draws a card for every pattern', () => {
   assert.match(picture, /generatePatternBody/, 'the card must use the app pattern code');
 });
 
-test('a link card uses the current colour, tile size and background', () => {
+test('a share card uses the current colour, tile size and background', () => {
   const params = { ...getDefaultParams('grid'), color: '#fde68a' };
   const svg = patternCardSvg('grid', params, 256, '#111827');
 
@@ -159,7 +159,7 @@ test('a link card uses the current colour, tile size and background', () => {
   assert.ok(svg.includes('fill="#111827"'), 'the card must use the background colour');
 });
 
-test('a link card with no background keeps the navy card colour', () => {
+test('a share card with no background keeps the navy card colour', () => {
   const params = { ...getDefaultParams('waves'), color: '#f472b6', amplitude: 30 };
   const svg = patternCardSvg('waves', params, 512, 'transparent');
 

@@ -180,6 +180,30 @@ test('the toolbar builds the card picture from the current settings', () => {
   assert.match(toolbar, /files,/);
 });
 
+test('closing the share sheet with a card does not retry or copy', async () => {
+  let calls = 0;
+  let copied = false;
+  const share: ShareSheet = async () => {
+    calls++;
+    const error = new Error('closed');
+    error.name = 'AbortError';
+    throw error;
+  };
+
+  const result = await sharePattern(title, link, {
+    share,
+    copy: async () => {
+      copied = true;
+      return true;
+    },
+    files: [{ type: 'image/png' } as File],
+  });
+
+  assert.equal(result, 'cancelled');
+  assert.equal(calls, 1, 'a closed share sheet must not open again');
+  assert.equal(copied, false, 'a closed share sheet must not copy the link');
+});
+
 test('a failed share and a failed copy reports that it did not copy', async () => {
   const share: ShareSheet = async () => {
     throw new Error('not allowed');

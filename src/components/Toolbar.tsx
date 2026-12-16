@@ -65,7 +65,7 @@ export function Toolbar() {
     const share = browserShareSheet();
     let files: File[] | undefined;
 
-    // The link card on a static host keeps the sample picture. Share a card
+    // The link preview on a static host keeps the sample picture. Share a card
     // made from the current settings too, when the browser can send files.
     if (share) {
       try {

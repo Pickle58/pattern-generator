@@ -5,7 +5,7 @@ export type ShareResult = 'shared' | 'cancelled' | 'share' | 'share-failed';
 export interface ShareData {
   title: string;
   text: string;
-  /** A card picture that matches the link's settings, when the browser shares files. */
+  /** A card picture made from the current settings, when the browser shares files. */
   files?: File[];
 }
 
